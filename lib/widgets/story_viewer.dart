@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:video_player/video_player.dart';
 import '../models/story.dart';
 import '../providers/auth_provider.dart';
 import '../providers/story_provider.dart';
@@ -18,11 +19,51 @@ class StoryViewer extends StatefulWidget {
   State<StoryViewer> createState() => _StoryViewerState();
 }
 
-class _StoryViewerState extends State<StoryViewer> {
-  bool _showComments = false;
+class _StoryViewerState extends State<StoryViewer> with AutomaticKeepAliveClientMixin {
+  VideoPlayerController? _videoController;
+  bool _isVideoInitialized = false;
+  
+  @override
+  bool get wantKeepAlive => false; // 페이지 변경 시 비디오 재초기화를 위해 false
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.story.mediaType == MediaType.video) {
+      _initializeVideo();
+    }
+  }
+
+  @override
+  void dispose() {
+    _videoController?.dispose();
+    super.dispose();
+  }
+
+  Future<void> _initializeVideo() async {
+    try {
+      _videoController = VideoPlayerController.networkUrl(
+        Uri.parse(widget.story.mediaUrl),
+      );
+      
+      await _videoController!.initialize();
+      await _videoController!.setLooping(true);
+      await _videoController!.play();
+      
+      if (mounted) {
+        setState(() {
+          _isVideoInitialized = true;
+        });
+      }
+    } catch (e) {
+      debugPrint('비디오 초기화 오류: $e');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    super.build(context); // AutomaticKeepAliveClientMixin 사용 시 필수
+    
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -44,6 +85,39 @@ class _StoryViewerState extends State<StoryViewer> {
             ),
           ),
         ),
+        
+        // 비디오 컨트롤 (비디오인 경우)
+        if (widget.story.mediaType == MediaType.video && _isVideoInitialized)
+          Center(
+            child: GestureDetector(
+              onTap: () {
+                setState(() {
+                  if (_videoController!.value.isPlaying) {
+                    _videoController!.pause();
+                  } else {
+                    _videoController!.play();
+                  }
+                });
+              },
+              child: AnimatedOpacity(
+                opacity: _videoController!.value.isPlaying ? 0.0 : 1.0,
+                duration: const Duration(milliseconds: 300),
+                child: Container(
+                  width: 80,
+                  height: 80,
+                  decoration: BoxDecoration(
+                    color: Colors.black54,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.play_arrow,
+                    color: Colors.white,
+                    size: 50,
+                  ),
+                ),
+              ),
+            ),
+          ),
         
         // 컨텐츠
         SafeArea(
@@ -282,17 +356,25 @@ class _StoryViewerState extends State<StoryViewer> {
           },
         );
       case MediaType.video:
-        // TODO: 비디오 플레이어 구현
-        return Container(
-          color: Colors.grey[900],
-          child: const Center(
-            child: Icon(
-              Icons.play_circle_outline,
-              color: Colors.white54,
-              size: 64,
+        if (_isVideoInitialized && _videoController != null) {
+          return FittedBox(
+            fit: BoxFit.cover,
+            child: SizedBox(
+              width: _videoController!.value.size.width,
+              height: _videoController!.value.size.height,
+              child: VideoPlayer(_videoController!),
             ),
-          ),
-        );
+          );
+        } else {
+          return Container(
+            color: Colors.grey[900],
+            child: const Center(
+              child: CircularProgressIndicator(
+                color: Colors.white,
+              ),
+            ),
+          );
+        }
       default:
         return Container(
           color: Colors.grey[900],

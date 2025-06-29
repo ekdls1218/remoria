@@ -60,7 +60,10 @@ class _StoryScreenState extends State<StoryScreen> {
                   }
                 },
                 itemBuilder: (context, index) {
-                  return StoryViewer(story: storyProvider.stories[index]);
+                  return StoryViewer(
+                    key: ValueKey(storyProvider.stories[index].id),
+                    story: storyProvider.stories[index],
+                  );
                 },
               );
             },

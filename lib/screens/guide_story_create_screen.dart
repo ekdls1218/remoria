@@ -114,7 +114,8 @@ class _GuideStoryCreateScreenState extends State<GuideStoryCreateScreen> {
           );
           // 스토리 목록 새로고침
           context.read<StoryProvider>().loadStories();
-          Navigator.pop(context);
+          // 홈 화면의 첫 번째 탭(스토리)으로 이동
+          Navigator.of(context).popUntil((route) => route.isFirst);
         } else {
           throw Exception('스토리 생성 실패');
         }
