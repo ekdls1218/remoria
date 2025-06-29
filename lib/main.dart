@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:kakao_flutter_sdk_user/kakao_flutter_sdk_user.dart';
 import 'providers/auth_provider.dart';
+import 'providers/story_provider.dart';
+import 'providers/region_provider.dart';
 import 'screens/splash_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/home_screen.dart';
+import 'screens/guide_apply_screen.dart';
 
 void main() {
   // 카카오 SDK 초기화
@@ -21,6 +24,8 @@ class MyApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => AuthProvider()),
+        ChangeNotifierProvider(create: (_) => StoryProvider()),
+        ChangeNotifierProvider(create: (_) => RegionProvider()),
       ],
       child: MaterialApp(
         title: 'Story Book',
@@ -33,6 +38,7 @@ class MyApp extends StatelessWidget {
           '/': (context) => const SplashScreen(),
           '/login': (context) => const LoginScreen(),
           '/home': (context) => const HomeScreen(),
+          '/guide-apply': (context) => const GuideApplyScreen(),
         },
       ),
     );
