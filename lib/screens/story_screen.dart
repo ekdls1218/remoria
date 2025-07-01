@@ -6,6 +6,7 @@ import '../models/story.dart';
 import '../widgets/korea_map_widget.dart';
 import 'region_selection_screen.dart';
 import 'story_detail_screen.dart';
+import 'package:video_player/video_player.dart';
 
 class StoryScreen extends StatefulWidget {
   const StoryScreen({super.key});
@@ -114,86 +115,78 @@ class _StoryScreenState extends State<StoryScreen> {
             ),
             
             // 썸네일 리스트
-            Container(
-              height: 200,
-              color: Colors.white,
-              margin: const EdgeInsets.only(top: 1),
-              child: Consumer<StoryProvider>(
-                builder: (context, storyProvider, child) {
-                  if (storyProvider.isLoading && storyProvider.stories.isEmpty) {
-                    return const Center(
-                      child: CircularProgressIndicator(),
-                    );
-                  }
-                  
-                  if (storyProvider.stories.isEmpty) {
-                    return const Center(
-                      child: Text('아직 스토리가 없습니다'),
-                    );
-                  }
-                  
-                  return ListView.builder(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.all(16),
-                    itemCount: storyProvider.stories.length,
-                    itemBuilder: (context, index) {
-                      final story = storyProvider.stories[index];
-                      
-                      // 더 많은 스토리 로드
-                      if (index == storyProvider.stories.length - 3) {
-                        storyProvider.loadMoreStories();
-                      }
-                      
-                      return _StoryThumbnail(
-                        story: story,
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => StoryDetailScreen(
-                                stories: storyProvider.stories,
-                                initialIndex: index,
-                              ),
-                            ),
-                          );
-                        },
-                      );
-                    },
-                  );
-                },
-              ),
-            ),
-            
-            // 중간 콘텐츠 영역
             Expanded(
               child: Container(
-                color: Colors.grey[50],
-                child: Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.touch_app,
-                        size: 60,
-                        color: Colors.grey[400],
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        '위 썸네일을 탭하여',
-                        style: TextStyle(
-                          color: Colors.grey[600],
-                          fontSize: 16,
+                color: Colors.white,
+                margin: const EdgeInsets.only(top: 1),
+                child: Consumer<StoryProvider>(
+                  builder: (context, storyProvider, child) {
+                    if (storyProvider.isLoading && storyProvider.stories.isEmpty) {
+                      return const Center(
+                        child: CircularProgressIndicator(),
+                      );
+                    }
+                    
+                    if (storyProvider.stories.isEmpty) {
+                      return Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.video_library_outlined,
+                              size: 80,
+                              color: Colors.grey[400],
+                            ),
+                            const SizedBox(height: 16),
+                            Text(
+                              '아직 스토리가 없습니다',
+                              style: TextStyle(
+                                fontSize: 16,
+                                color: Colors.grey[600],
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                      Text(
-                        '스토리를 감상하세요',
-                        style: TextStyle(
-                          color: Colors.grey[600],
-                          fontSize: 16,
-                        ),
-                      ),
-                    ],
-                  ),
+                      );
+                    }
+                    
+                    return ListView.builder(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.all(16),
+                      itemCount: storyProvider.stories.length,
+                      itemBuilder: (context, index) {
+                        final story = storyProvider.stories[index];
+                        
+                        // 더 많은 스토리 로드
+                        if (index == storyProvider.stories.length - 3) {
+                          storyProvider.loadMoreStories();
+                        }
+                        
+                        return Padding(
+                          padding: EdgeInsets.only(
+                            right: index != storyProvider.stories.length - 1 ? 12 : 0,
+                          ),
+                          child: AspectRatio(
+                            aspectRatio: 9 / 16,
+                            child: _StoryThumbnailCard(
+                              story: story,
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => StoryDetailScreen(
+                                      stories: storyProvider.stories,
+                                      initialIndex: index,
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        );
+                      },
+                    );
+                  },
                 ),
               ),
             ),
@@ -207,157 +200,143 @@ class _StoryScreenState extends State<StoryScreen> {
   }
 }
 
-class _StoryThumbnail extends StatelessWidget {
+class _StoryThumbnailCard extends StatelessWidget {
   final Story story;
   final VoidCallback onTap;
 
-  const _StoryThumbnail({
+  const _StoryThumbnailCard({
     required this.story,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(right: 12),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Container(
-          width: 120,
-          decoration: BoxDecoration(
-            color: Colors.grey[200],
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.1),
-                blurRadius: 4,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          color: Colors.black,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.3),
+              blurRadius: 8,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(16),
+          child: Stack(
+            fit: StackFit.expand,
             children: [
               // 썸네일 이미지
-              Expanded(
-                child: ClipRRect(
-                  borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(12),
-                  ),
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      story.thumbnailUrl != null
-                          ? Image.network(
-                              story.thumbnailUrl!,
-                              fit: BoxFit.cover,
-                              errorBuilder: (context, error, stackTrace) {
-                                return _buildPlaceholder();
-                              },
-                            )
-                          : _buildPlaceholder(),
-                      
-                      // 그라데이션 오버레이
-                      Container(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Colors.transparent,
-                              Colors.black.withOpacity(0.4),
-                            ],
-                            stops: const [0.6, 1.0],
-                          ),
-                        ),
-                      ),
-                      
-                      // 미디어 타입 아이콘
-                      if (story.mediaType == MediaType.video)
-                        Positioned(
-                          top: 8,
-                          right: 8,
-                          child: Container(
-                            padding: const EdgeInsets.all(4),
-                            decoration: BoxDecoration(
-                              color: Colors.black54,
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: const Icon(
-                              Icons.play_arrow,
-                              color: Colors.white,
-                              size: 16,
-                            ),
-                          ),
-                        ),
-                      
-                      // 조회수
-                      Positioned(
-                        bottom: 8,
-                        left: 8,
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.play_circle_outline,
-                              color: Colors.white,
-                              size: 14,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              '${story.viewCount}',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+              _buildThumbnail(),
+              
+              // 그라데이션 오버레이
+              Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.transparent,
+                      Colors.transparent,
+                      Colors.black.withOpacity(0.8),
                     ],
+                    stops: const [0.0, 0.5, 1.0],
                   ),
                 ),
               ),
               
-              // 제목 및 정보
-              Container(
-                padding: const EdgeInsets.all(8),
+              // 미디어 타입 아이콘
+              if (story.mediaType == MediaType.video)
+                Positioned(
+                  top: 12,
+                  right: 12,
+                  child: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withOpacity(0.6),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.play_arrow,
+                      color: Colors.white,
+                      size: 20,
+                    ),
+                  ),
+                ),
+              
+              // 하단 정보
+              Positioned(
+                left: 12,
+                right: 12,
+                bottom: 12,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
+                    // 제목
                     Text(
                       story.title,
                       style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        height: 1.2,
+                        shadows: [
+                          Shadow(
+                            offset: Offset(0, 1),
+                            blurRadius: 4,
+                            color: Colors.black,
+                          ),
+                        ],
                       ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 4),
-                    if (story.regionName != null)
-                      Row(
-                        children: [
+                    const SizedBox(height: 6),
+                    
+                    // 지역 및 조회수
+                    Row(
+                      children: [
+                        if (story.regionName != null) ...[
                           Icon(
                             Icons.location_on,
-                            size: 12,
-                            color: Colors.grey[600],
+                            size: 14,
+                            color: Colors.white.withOpacity(0.9),
                           ),
-                          const SizedBox(width: 2),
+                          const SizedBox(width: 4),
                           Expanded(
                             child: Text(
                               story.regionName!,
                               style: TextStyle(
-                                color: Colors.grey[600],
-                                fontSize: 11,
+                                color: Colors.white.withOpacity(0.9),
+                                fontSize: 12,
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
                         ],
-                      ),
+                        const SizedBox(width: 8),
+                        Icon(
+                          Icons.remove_red_eye,
+                          size: 14,
+                          color: Colors.white.withOpacity(0.9),
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          _formatViewCount(story.viewCount),
+                          style: TextStyle(
+                            color: Colors.white.withOpacity(0.9),
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
                   ],
                 ),
               ),
@@ -367,17 +346,94 @@ class _StoryThumbnail extends StatelessWidget {
       ),
     );
   }
-  
+
+  Widget _buildThumbnail() {
+    // 썸네일 URL이 있으면 사용 (비디오든 이미지든)
+    if (story.thumbnailUrl != null && story.thumbnailUrl!.isNotEmpty) {
+      return Image.network(
+        story.thumbnailUrl!,
+        fit: BoxFit.cover,
+        width: double.infinity,
+        height: double.infinity,
+        errorBuilder: (context, error, stackTrace) {
+          return _buildPlaceholder();
+        },
+      );
+    }
+    
+    // 이미지 타입이면 미디어 URL 사용
+    if (story.mediaType == MediaType.image && story.mediaUrl.isNotEmpty) {
+      return Image.network(
+        story.mediaUrl,
+        fit: BoxFit.cover,
+        width: double.infinity,
+        height: double.infinity,
+        errorBuilder: (context, error, stackTrace) {
+          return _buildPlaceholder();
+        },
+      );
+    }
+    
+    // 비디오인데 썸네일이 없는 경우 기본 플레이스홀더
+    return _buildPlaceholder();
+  }
+
   Widget _buildPlaceholder() {
-    return Container(
-      color: Colors.grey[300],
-      child: const Center(
-        child: Icon(
-          Icons.image,
-          color: Colors.grey,
-          size: 40,
+    // 비디오 타입인 경우 비디오 아이콘 표시
+    if (story.mediaType == MediaType.video) {
+      return Container(
+        color: Colors.grey[900],
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.movie,
+              color: Colors.grey[600],
+              size: 60,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              '동영상',
+              style: TextStyle(
+                color: Colors.grey[600],
+                fontSize: 14,
+              ),
+            ),
+          ],
         ),
+      );
+    }
+    
+    // 이미지 타입인 경우
+    return Container(
+      color: Colors.grey[800],
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.image_not_supported,
+            color: Colors.grey[600],
+            size: 60,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '이미지 없음',
+            style: TextStyle(
+              color: Colors.grey[600],
+              fontSize: 14,
+            ),
+          ),
+        ],
       ),
     );
+  }
+  
+  String _formatViewCount(int count) {
+    if (count >= 1000000) {
+      return '${(count / 1000000).toStringAsFixed(1)}M';
+    } else if (count >= 1000) {
+      return '${(count / 1000).toStringAsFixed(1)}K';
+    }
+    return count.toString();
   }
 }

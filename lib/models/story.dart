@@ -46,29 +46,67 @@ class Story {
   });
 
   factory Story.fromJson(Map<String, dynamic> json) {
+    // 서버 URL을 기준으로 전체 URL 생성
+    String? thumbnailUrl = json['thumbnail_url'];
+    String? mediaUrl = json['media_url'];
+    
+    // 디버깅
+    print('Raw thumbnail URL from JSON: $thumbnailUrl');
+    print('Raw media URL from JSON: $mediaUrl');
+    
+    // 상대 경로인 경우 전체 URL로 변환
+    if (thumbnailUrl != null && thumbnailUrl.isNotEmpty && !thumbnailUrl.startsWith('http')) {
+      // /uploads/로 시작하면 그대로, 아니면 /uploads/ 추가
+      if (!thumbnailUrl.startsWith('/')) {
+        thumbnailUrl = '/$thumbnailUrl';
+      }
+      thumbnailUrl = 'http://172.30.1.94:8005$thumbnailUrl';
+    }
+    
+    if (mediaUrl != null && mediaUrl.isNotEmpty && !mediaUrl.startsWith('http')) {
+      if (!mediaUrl.startsWith('/')) {
+        mediaUrl = '/$mediaUrl';
+      }
+      mediaUrl = 'http://172.30.1.94:8005$mediaUrl';
+    }
+    
+    print('Processed thumbnail URL: $thumbnailUrl');
+    print('Processed media URL: $mediaUrl');
+    
+    // MediaType 안전하게 파싱
+    MediaType mediaType;
+    try {
+      final mediaTypeString = json['media_type'] ?? 'image';
+      mediaType = MediaType.values.firstWhere(
+        (e) => e.name == mediaTypeString,
+        orElse: () => MediaType.image,
+      );
+    } catch (e) {
+      print('MediaType 파싱 오류: $e');
+      mediaType = MediaType.image;
+    }
+    
     return Story(
-      id: json['id'],
-      userId: json['user_id'],
+      id: json['id'] ?? '',
+      userId: json['user_id'] ?? '',
       guideId: json['guide_id'],
-      title: json['title'],
+      title: json['title'] ?? '제목 없음',
       content: json['content'],
-      mediaType: MediaType.values.firstWhere(
-        (e) => e.name == json['media_type'],
-      ),
-      mediaUrl: json['media_url'],
-      thumbnailUrl: json['thumbnail_url'],
+      mediaType: mediaType,
+      mediaUrl: mediaUrl ?? '',
+      thumbnailUrl: thumbnailUrl,
       category: json['category'],
       regionId: json['region_id'],
-      viewCount: json['view_count'],
-      likeCount: json['like_count'],
-      isActive: json['is_active'],
-      createdAt: DateTime.parse(json['created_at']),
-      updatedAt: DateTime.parse(json['updated_at']),
-      authorNickname: json['author_nickname'],
+      viewCount: json['view_count'] ?? 0,
+      likeCount: json['like_count'] ?? 0,
+      isActive: json['is_active'] ?? true,
+      createdAt: DateTime.tryParse(json['created_at'] ?? '') ?? DateTime.now(),
+      updatedAt: DateTime.tryParse(json['updated_at'] ?? '') ?? DateTime.now(),
+      authorNickname: json['author_nickname'] ?? json['author_name'] ?? json['user_nickname'] ?? 'Unknown',
       authorProfileImage: json['author_profile_image'],
       regionName: json['region_name'],
-      isLiked: json['is_liked'],
-      commentsCount: json['comments_count'],
+      isLiked: json['is_liked'] ?? false,
+      commentsCount: json['comments_count'] ?? 0,
     );
   }
 
