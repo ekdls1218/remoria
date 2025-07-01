@@ -56,17 +56,10 @@ class Story {
     
     // 상대 경로인 경우 전체 URL로 변환
     if (thumbnailUrl != null && thumbnailUrl.isNotEmpty && !thumbnailUrl.startsWith('http')) {
-      // /uploads/로 시작하면 그대로, 아니면 /uploads/ 추가
-      if (!thumbnailUrl.startsWith('/')) {
-        thumbnailUrl = '/$thumbnailUrl';
-      }
       thumbnailUrl = 'http://172.30.1.94:8005$thumbnailUrl';
     }
     
     if (mediaUrl != null && mediaUrl.isNotEmpty && !mediaUrl.startsWith('http')) {
-      if (!mediaUrl.startsWith('/')) {
-        mediaUrl = '/$mediaUrl';
-      }
       mediaUrl = 'http://172.30.1.94:8005$mediaUrl';
     }
     
