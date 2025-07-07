@@ -111,6 +111,8 @@ class StoryService {
       );
 
       if (response.statusCode == 200) {
+        debugPrint('스토리 생성 성공');
+        debugPrint('응답: ${response.body}');
         return true;
       } else {
         debugPrint('스토리 생성 실패: ${response.statusCode}');
@@ -130,5 +132,121 @@ class StoryService {
       debugPrint('스토리 생성 에러: $error');
     }
     return false;
+  }
+  
+  /// 내 스토리 목록 가져오기
+  Future<List<Story>> getMyStories() async {
+    try {
+      final token = await _authService.getAccessToken();
+      if (token == null) {
+        debugPrint('내 스토리 로드 실패: 토큰 없음');
+        return [];
+      }
+
+      debugPrint('내 스토리 요청 URL: ${ApiConstants.baseUrl}/stories/my');
+      
+      final response = await http.get(
+        Uri.parse('${ApiConstants.baseUrl}/stories/my'),
+        headers: {
+          'Authorization': 'Bearer $token',
+        },
+      );
+
+      debugPrint('내 스토리 응답 상태: ${response.statusCode}');
+      
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        debugPrint('내 스토리 개수: ${data['total']}');
+        debugPrint('스토리 데이터: ${data['stories']}');
+        
+        return (data['stories'] as List)
+            .map((json) => Story.fromJson(json))
+            .toList();
+      } else {
+        debugPrint('내 스토리 로드 실패: ${response.statusCode}');
+        debugPrint('응답: ${response.body}');
+        return [];
+      }
+    } catch (error) {
+      debugPrint('내 스토리 로드 에러: $error');
+      return [];
+    }
+  }
+  
+  /// 내 스토리 목록 가져오기 (페이지네이션)
+  Future<Map<String, dynamic>> getMyStoriesWithPagination({
+    required int skip,
+    required int limit,
+  }) async {
+    try {
+      final token = await _authService.getAccessToken();
+      if (token == null) {
+        debugPrint('내 스토리 로드 실패: 토큰 없음');
+        return {'stories': [], 'total': 0};
+      }
+
+      final url = Uri.parse('${ApiConstants.baseUrl}/stories/my').replace(
+        queryParameters: {
+          'skip': skip.toString(),
+          'limit': limit.toString(),
+        },
+      );
+      
+      debugPrint('내 스토리 요청 URL: $url');
+      
+      final response = await http.get(
+        url,
+        headers: {
+          'Authorization': 'Bearer $token',
+        },
+      );
+
+      debugPrint('내 스토리 응답 상태: ${response.statusCode}');
+      
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        debugPrint('내 스토리 개수: ${data['total']}');
+        debugPrint('받아온 스토리 수: ${(data['stories'] as List).length}');
+        
+        return {
+          'stories': (data['stories'] as List)
+              .map((json) => Story.fromJson(json))
+              .toList(),
+          'total': data['total'],
+        };
+      } else {
+        debugPrint('내 스토리 로드 실패: ${response.statusCode}');
+        debugPrint('응답: ${response.body}');
+        return {'stories': [], 'total': 0};
+      }
+    } catch (error) {
+      debugPrint('내 스토리 로드 에러: $error');
+      return {'stories': [], 'total': 0};
+    }
+  }
+  
+  /// 스토리 삭제
+  Future<bool> deleteStory(String storyId) async {
+    try {
+      final token = await _authService.getAccessToken();
+      if (token == null) return false;
+
+      final response = await http.delete(
+        Uri.parse('${ApiConstants.baseUrl}/stories/$storyId'),
+        headers: {
+          'Authorization': 'Bearer $token',
+        },
+      );
+
+      if (response.statusCode == 200) {
+        return true;
+      } else {
+        debugPrint('스토리 삭제 실패: ${response.statusCode}');
+        return false;
+      }
+    } catch (error) {
+      debugPrint('스토리 삭제 에러: $error');
+      return false;
+    }
   }
 }

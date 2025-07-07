@@ -2,17 +2,20 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import '../models/region.dart';
+import '../models/simple_region.dart';
 import '../constants/api_constants.dart';
 
 class RegionProvider extends ChangeNotifier {
   List<Region> _regions = [];
   List<RegionMapData> _mapData = [];
   Region? _selectedRegion;
+  SimpleRegion? _selectedSimpleRegion;
   bool _isLoading = false;
 
   List<Region> get regions => _regions;
   List<RegionMapData> get mapData => _mapData;
   Region? get selectedRegion => _selectedRegion;
+  SimpleRegion? get selectedSimpleRegion => _selectedSimpleRegion;
   bool get isLoading => _isLoading;
 
   /// 지역 목록 로드
@@ -72,5 +75,11 @@ class RegionProvider extends ChangeNotifier {
              region.city.toLowerCase().contains(lowercaseQuery) ||
              (region.district?.toLowerCase().contains(lowercaseQuery) ?? false);
     }).toList();
+  }
+  
+  /// 간단한 지역 선택 (새로운 UI용)
+  Future<void> setSelectedRegion(SimpleRegion region) async {
+    _selectedSimpleRegion = region;
+    notifyListeners();
   }
 }

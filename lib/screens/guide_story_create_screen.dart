@@ -5,8 +5,9 @@ import 'dart:io';
 import '../providers/region_provider.dart';
 import '../providers/story_provider.dart';
 import '../models/story.dart';
-import '../models/region.dart';
+import '../models/simple_region.dart';
 import '../services/story_service.dart';
+import 'region_selection_screen.dart';
 
 class GuideStoryCreateScreen extends StatefulWidget {
   const GuideStoryCreateScreen({super.key});
@@ -25,17 +26,8 @@ class _GuideStoryCreateScreenState extends State<GuideStoryCreateScreen> {
   
   File? _selectedFile;
   MediaType? _mediaType;
-  Region? _selectedRegion;
+  SimpleRegion? _selectedRegion;
   bool _isLoading = false;
-
-  @override
-  void initState() {
-    super.initState();
-    // 지역 데이터 로드
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<RegionProvider>().loadRegions();
-    });
-  }
 
   @override
   void dispose() {
@@ -66,6 +58,25 @@ class _GuideStoryCreateScreenState extends State<GuideStoryCreateScreen> {
       );
     }
   }
+
+  Future<void> _selectRegion() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const RegionSelectionScreen(),
+      ),
+    );
+    
+    // Provider에서 선택된 지역 가져오기
+    if (mounted) {
+      final regionProvider = context.read<RegionProvider>();
+      setState(() {
+        _selectedRegion = regionProvider.selectedSimpleRegion;
+      });
+    }
+  }
+
+
 
   Future<void> _submitStory() async {
     if (!_formKey.currentState!.validate()) return;
@@ -292,33 +303,30 @@ class _GuideStoryCreateScreenState extends State<GuideStoryCreateScreen> {
               ),
               const SizedBox(height: 8),
               
-              Consumer<RegionProvider>(
-                builder: (context, regionProvider, child) {
-                  return DropdownButtonFormField<Region>(
-                    value: _selectedRegion,
-                    decoration: const InputDecoration(
-                      hintText: '지역을 선택하세요',
-                      border: OutlineInputBorder(),
-                    ),
-                    items: regionProvider.regions.map((region) {
-                      return DropdownMenuItem(
-                        value: region,
-                        child: Text(region.regionName),
-                      );
-                    }).toList(),
-                    onChanged: (Region? value) {
-                      setState(() {
-                        _selectedRegion = value;
-                      });
-                    },
-                    validator: (value) {
-                      if (value == null) {
-                        return '지역을 선택해주세요';
-                      }
-                      return null;
-                    },
-                  );
-                },
+              InkWell(
+                onTap: _selectRegion,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: Colors.grey),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        _selectedRegion?.displayName ?? '지역을 선택하세요',
+                        style: TextStyle(
+                          fontSize: 16,
+                          color: _selectedRegion != null 
+                              ? Colors.black87 
+                              : Colors.grey[600],
+                        ),
+                      ),
+                      const Icon(Icons.arrow_drop_down),
+                    ],
+                  ),
+                ),
               ),
               
               const SizedBox(height: 16),

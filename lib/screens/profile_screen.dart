@@ -209,11 +209,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
               title: '여행자 메뉴',
               items: [
                 _MenuTile(
-                  icon: Icons.favorite,
+                  icon: Icons.bookmark,
                   title: '즐겨찾기',
-                  subtitle: '좋아요한 스토리',
+                  subtitle: '저장한 스토리',
                   onTap: () {
-                    Navigator.pushNamed(context, '/liked-stories');
+                    Navigator.pushNamed(context, '/bookmarks');
                   },
                 ),
                 _MenuTile(

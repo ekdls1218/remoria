@@ -1,3 +1,5 @@
+import '../constants/api_constants.dart';
+
 class Story {
   final String id;
   final String userId;
@@ -20,6 +22,7 @@ class Story {
   final String? authorProfileImage;
   final String? regionName;
   final bool isLiked;
+  final bool isBookmarked;
   final int commentsCount;
 
   Story({
@@ -42,6 +45,7 @@ class Story {
     this.authorProfileImage,
     this.regionName,
     required this.isLiked,
+    required this.isBookmarked,
     required this.commentsCount,
   });
 
@@ -55,12 +59,15 @@ class Story {
     print('Raw media URL from JSON: $mediaUrl');
     
     // 상대 경로인 경우 전체 URL로 변환
+    // ApiConstants에서 baseUrl 가져오기
+    final baseUrlWithoutApi = ApiConstants.baseUrl.replaceFirst('/api/v1', '');
+    
     if (thumbnailUrl != null && thumbnailUrl.isNotEmpty && !thumbnailUrl.startsWith('http')) {
-      thumbnailUrl = 'http://172.30.1.94:8005$thumbnailUrl';
+      thumbnailUrl = '$baseUrlWithoutApi$thumbnailUrl';
     }
     
     if (mediaUrl != null && mediaUrl.isNotEmpty && !mediaUrl.startsWith('http')) {
-      mediaUrl = 'http://172.30.1.94:8005$mediaUrl';
+      mediaUrl = '$baseUrlWithoutApi$mediaUrl';
     }
     
     print('Processed thumbnail URL: $thumbnailUrl');
@@ -99,13 +106,16 @@ class Story {
       authorProfileImage: json['author_profile_image'],
       regionName: json['region_name'],
       isLiked: json['is_liked'] ?? false,
+      isBookmarked: json['is_bookmarked'] ?? false,
       commentsCount: json['comments_count'] ?? 0,
     );
   }
 
   Story copyWith({
     bool? isLiked,
+    bool? isBookmarked,
     int? likeCount,
+    int? commentsCount,
   }) {
     return Story(
       id: id,
@@ -127,7 +137,8 @@ class Story {
       authorProfileImage: authorProfileImage,
       regionName: regionName,
       isLiked: isLiked ?? this.isLiked,
-      commentsCount: commentsCount,
+      isBookmarked: isBookmarked ?? this.isBookmarked,
+      commentsCount: commentsCount ?? this.commentsCount,
     );
   }
 }

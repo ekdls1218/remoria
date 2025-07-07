@@ -8,6 +8,8 @@ import 'screens/splash_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/guide_apply_screen.dart';
+import 'screens/bookmarks/bookmarks_screen.dart';
+import 'screens/my_stories_screen.dart';
 
 void main() {
   // 카카오 SDK 초기화
@@ -39,6 +41,8 @@ class MyApp extends StatelessWidget {
           '/login': (context) => const LoginScreen(),
           '/home': (context) => const HomeScreen(),
           '/guide-apply': (context) => const GuideApplyScreen(),
+          '/bookmarks': (context) => const BookmarksScreen(),
+          '/my-stories': (context) => const MyStoriesScreen(),
         },
       ),
     );
