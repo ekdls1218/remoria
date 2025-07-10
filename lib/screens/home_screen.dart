@@ -5,6 +5,7 @@ import 'create_story_screen.dart';
 import 'profile_screen.dart';
 import 'debug_screen.dart';
 import '../providers/auth_provider.dart';
+import '../providers/matching_provider.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -21,6 +22,20 @@ class _HomeScreenState extends State<HomeScreen> {
     const CreateStoryScreen(), 
     const ProfileScreen(),
   ];
+  
+  @override
+  void initState() {
+    super.initState();
+    _checkGuideStatus();
+  }
+  
+  void _checkGuideStatus() async {
+    final authProvider = context.read<AuthProvider>();
+    if (authProvider.isAuthenticated && authProvider.user != null) {
+      final matchingProvider = context.read<MatchingProvider>();
+      await matchingProvider.checkGuideStatus(authProvider.user!.id);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

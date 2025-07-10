@@ -7,7 +7,11 @@ import '../models/story.dart';
 import '../utils/network_image_helper.dart';
 import '../providers/story_provider.dart';
 import '../providers/auth_provider.dart';
+import '../providers/matching_provider.dart';
+import '../models/matching.dart';
+import '../services/matching_service.dart';
 import 'comments_screen.dart';
+import 'chat_room_screen.dart';
 
 class StoryDetailScreen extends StatefulWidget {
   final List<Story> stories;
@@ -517,6 +521,73 @@ class _StoryViewState extends State<_StoryView> {
       subject: _currentStory.title,
     );
   }
+  
+  void _requestMatching(BuildContext context) async {
+    if (_currentStory.guideId == null) return;
+    
+    // 매칭 요청 다이얼로그
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('매칭 요청'),
+        content: const Text('이 가이드에게 온라인 채팅 매칭을 요청하시겠습니까?\n가이드가 수락하면 채팅이 시작됩니다.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('취소'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('매칭 요청'),
+          ),
+        ],
+      ),
+    );
+    
+    if (confirmed != true || !mounted) return;
+    
+    try {
+      // 로딩 표시
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => const Center(
+          child: CircularProgressIndicator(),
+        ),
+      );
+      
+      final matchingProvider = context.read<MatchingProvider>();
+      await matchingProvider.createMatchingRequest(
+        guideId: _currentStory.guideId!,
+        storyId: _currentStory.id,
+        matchingType: MatchingType.online_chat,
+        requestedDate: DateTime.now(),
+      );
+      
+      // 로딩 다이얼로그 닫기
+      if (mounted) Navigator.pop(context);
+      
+      // 성공 메시지
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('매칭 요청이 전송되었습니다. 가이드가 수락하면 채팅을 시작할 수 있습니다.'),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
+    } catch (e) {
+      // 로딩 다이얼로그 닫기
+      if (mounted) Navigator.pop(context);
+      
+      // 오류 메시지
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('매칭 요청에 실패했습니다: $e')),
+        );
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -694,6 +765,38 @@ class _StoryViewState extends State<_StoryView> {
                 icon: Icons.share_outlined,
                 label: '공유',
                 onTap: _shareStory,
+              ),
+              
+              // 매칭 버튼 (본인 스토리가 아니고 가이드가 있는 경우만)
+              Consumer2<AuthProvider, MatchingProvider>(
+                builder: (context, authProvider, matchingProvider, child) {
+                  // 로그인 확인
+                  if (!authProvider.isAuthenticated) {
+                    return const SizedBox.shrink();
+                  }
+                  
+                  // 본인 스토리인지 확인
+                  if (authProvider.user?.id == _currentStory.userId) {
+                    return const SizedBox.shrink();
+                  }
+                  
+                  // 가이드 ID가 있는지 확인
+                  if (_currentStory.guideId == null) {
+                    return const SizedBox.shrink();
+                  }
+                  
+                  return Column(
+                    children: [
+                      const SizedBox(height: 20),
+                      _ActionButton(
+                        icon: Icons.chat_bubble_outline,
+                        label: '매칭',
+                        onTap: () => _requestMatching(context),
+                        iconColor: Theme.of(context).primaryColor,
+                      ),
+                    ],
+                  );
+                },
               ),
             ],
           ),

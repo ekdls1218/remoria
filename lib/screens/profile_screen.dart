@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
+import '../providers/matching_provider.dart';
 import '../services/user_service.dart';
+import 'matching_management_screen.dart';
+import 'my_matchings_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -190,7 +193,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     title: '매칭 관리',
                     subtitle: '받은 매칭 요청',
                     onTap: () {
-                      Navigator.pushNamed(context, '/matching-requests');
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const MatchingManagementScreen(),
+                        ),
+                      );
                     },
                   ),
                   _MenuTile(
@@ -221,7 +229,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   title: '내 매칭',
                   subtitle: '신청한 매칭 현황',
                   onTap: () {
-                    Navigator.pushNamed(context, '/my-matchings');
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const MyMatchingsScreen(),
+                      ),
+                    );
                   },
                 ),
                 _MenuTile(
