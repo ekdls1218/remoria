@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:story_book/models/matching.dart';
 import 'package:story_book/models/chat.dart';
 import 'package:story_book/services/matching_service.dart';
+import 'package:story_book/services/websocket/websocket_service.dart';
 
 class MatchingProvider extends ChangeNotifier {
   Guide? _currentUserGuide;
@@ -9,7 +11,9 @@ class MatchingProvider extends ChangeNotifier {
   List<MatchingRequest> _guideRequests = [];
   List<ChatRoom> _chatRooms = [];
   Map<String, List<ChatMessage>> _chatMessages = {};
+  Map<String, StreamSubscription<ChatMessage>> _messageSubscriptions = {};
   bool _isLoading = false;
+  final WebSocketService _webSocketService = WebSocketService();
 
   Guide? get currentUserGuide => _currentUserGuide;
   List<MatchingRequest> get matchingRequests => _matchingRequests;
@@ -176,30 +180,74 @@ class MatchingProvider extends ChangeNotifier {
     try {
       final messages = await MatchingService.getChatMessages(roomId);
       _chatMessages[roomId] = messages;
+      
+      // WebSocket 연결 및 채팅방 참여
+      await _webSocketService.connect();
+      _webSocketService.joinRoom(roomId);
+      
+      // 실시간 메시지 구독
+      _subscribeToMessages(roomId);
+      
       notifyListeners();
     } catch (e) {
       print('Error loading chat messages: $e');
     }
   }
+  
+  // 실시간 메시지 구독
+  void _subscribeToMessages(String roomId) {
+    // 기존 구독 취소
+    _messageSubscriptions[roomId]?.cancel();
+    
+    // 새 메시지 스트림 구독
+    final stream = _webSocketService.getMessageStream(roomId);
+    if (stream != null) {
+      _messageSubscriptions[roomId] = stream.listen((message) {
+        // 새 메시지를 목록에 추가
+        if (_chatMessages[roomId] == null) {
+          _chatMessages[roomId] = [];
+        }
+        
+        // 중복 체크 (같은 ID의 메시지가 이미 있는지)
+        final exists = _chatMessages[roomId]!.any((msg) => msg.id == message.id);
+        if (!exists) {
+          _chatMessages[roomId]!.add(message);
+          notifyListeners();
+        }
+      });
+    }
+  }
+  
+  // 채팅방 나가기
+  void leaveChatRoom(String roomId) {
+    _webSocketService.leaveRoom(roomId);
+    _messageSubscriptions[roomId]?.cancel();
+    _messageSubscriptions.remove(roomId);
+  }
 
   // 메시지 전송
   Future<void> sendMessage(String roomId, String message) async {
     try {
+      // API 호출로 메시지 전송 (서버에 저장)
       final newMessage = await MatchingService.sendMessage(roomId, message);
       
-      // 메시지 목록에 추가
+      // 메시지가 성공적으로 전송되면 로컬 목록에 추가
       if (_chatMessages[roomId] == null) {
         _chatMessages[roomId] = [];
       }
-      _chatMessages[roomId]!.add(newMessage);
+      
+      // 중복 체크 후 추가
+      final exists = _chatMessages[roomId]!.any((msg) => msg.id == newMessage.id);
+      if (!exists) {
+        _chatMessages[roomId]!.add(newMessage);
+        notifyListeners();
+      }
       
       // 채팅방 목록 업데이트 (마지막 메시지 표시용)
       final roomIndex = _chatRooms.indexWhere((room) => room.id == roomId);
       if (roomIndex != -1) {
         await loadChatRooms();
       }
-      
-      notifyListeners();
     } catch (e) {
       throw e;
     }
@@ -278,7 +326,23 @@ class MatchingProvider extends ChangeNotifier {
     _guideRequests = [];
     _chatRooms = [];
     _chatMessages = {};
+    
+    // WebSocket 구독 정리
+    for (var subscription in _messageSubscriptions.values) {
+      subscription.cancel();
+    }
+    _messageSubscriptions.clear();
+    
+    // WebSocket 연결 해제
+    _webSocketService.disconnect();
+    
     _isLoading = false;
     notifyListeners();
+  }
+  
+  @override
+  void dispose() {
+    clear();
+    super.dispose();
   }
 }

@@ -32,6 +32,9 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
 
   @override
   void dispose() {
+    // 채팅방 나가기
+    context.read<MatchingProvider>().leaveChatRoom(widget.roomId);
+    
     _messageController.dispose();
     _scrollController.dispose();
     super.dispose();

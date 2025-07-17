@@ -103,7 +103,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   // 가이드 상태
                   if (_isLoadingGuideStatus)
                     const CircularProgressIndicator()
-                  else if (_guideStatus != null && _guideStatus!['is_guide']) ...[
+                  else if (_guideStatus != null && _guideStatus!['is_guide'] == true) ...[
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 16,
@@ -136,7 +136,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ],
                       ),
                     ),
-                    if (_guideStatus!['is_approved']) ...[
+                    if (_guideStatus!['is_approved'] == true && _guideStatus!['guide'] != null) ...[
                       const SizedBox(height: 8),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -144,7 +144,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           Icon(Icons.star, color: Colors.amber, size: 20),
                           const SizedBox(width: 4),
                           Text(
-                            '${_guideStatus!['rating'].toStringAsFixed(1)} (${_guideStatus!['total_reviews']}개 리뷰)',
+                            '${(_guideStatus!['guide']['rating'] ?? 0.0).toStringAsFixed(1)} (${_guideStatus!['guide']['total_reviews'] ?? 0}개 리뷰)',
                             style: TextStyle(
                               color: Colors.grey[700],
                             ),
@@ -176,7 +176,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const Divider(),
             
             // 메뉴 목록
-            if (_guideStatus != null && _guideStatus!['is_guide']) ...[
+            if (_guideStatus != null && _guideStatus!['is_guide'] == true && _guideStatus!['is_approved'] == true) ...[
               // 가이드 전용 메뉴
               _buildMenuSection(
                 title: '가이드 관리',
