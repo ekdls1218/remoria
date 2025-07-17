@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:kakao_flutter_sdk_user/kakao_flutter_sdk_user.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'providers/auth_provider.dart';
 import 'providers/story_provider.dart';
 import 'providers/region_provider.dart';
@@ -12,7 +13,12 @@ import 'screens/guide_apply_screen.dart';
 import 'screens/bookmarks/bookmarks_screen.dart';
 import 'screens/my_stories_screen.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  
+  // 한국어 로케일 초기화
+  await initializeDateFormatting('ko_KR', null);
+  
   // 카카오 SDK 초기화
   KakaoSdk.init(nativeAppKey: '7da0aa204b3831b16366d23fc69932bf');
   

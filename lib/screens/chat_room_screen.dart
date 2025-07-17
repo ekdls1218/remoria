@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:intl/intl.dart';
 import '../providers/auth_provider.dart';
 import '../providers/matching_provider.dart';
 import '../models/chat.dart';
@@ -184,62 +185,159 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                         itemBuilder: (context, index) {
                           final message = messages[index];
                           final isMyMessage = message.senderId == currentUserId;
+                          
+                          // 이전/다음 메시지 확인
+                          final prevMessage = index > 0 ? messages[index - 1] : null;
+                          final nextMessage = index < messages.length - 1 ? messages[index + 1] : null;
+                          
+                          // 같은 사람이 연속으로 보냈는지 확인
+                          final isSameSenderAsPrev = prevMessage != null && 
+                              prevMessage.senderId == message.senderId;
+                          final isSameSenderAsNext = nextMessage != null && 
+                              nextMessage.senderId == message.senderId;
+                          
+                          // 같은 시간대(2분 이내)인지 확인
+                          final isSameTimeAsNext = nextMessage != null &&
+                              nextMessage.senderId == message.senderId &&
+                              nextMessage.createdAt.difference(message.createdAt).inMinutes < 2;
+                          
+                          // 날짜 구분선이 필요한지 확인
+                          final showDateDivider = prevMessage == null ||
+                              !_isSameDay(prevMessage.createdAt, message.createdAt);
 
-                          return Align(
-                            alignment: isMyMessage
-                                ? Alignment.centerRight
-                                : Alignment.centerLeft,
-                            child: Container(
-                              margin: const EdgeInsets.only(bottom: 8),
-                              constraints: BoxConstraints(
-                                maxWidth: MediaQuery.of(context).size.width * 0.7,
-                              ),
-                              child: Column(
-                                crossAxisAlignment: isMyMessage
-                                    ? CrossAxisAlignment.end
-                                    : CrossAxisAlignment.start,
-                                children: [
-                                  if (!isMyMessage) ...[
-                                    Text(
-                                      message.senderNickname,
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                        color: Colors.grey,
+                          return Column(
+                            children: [
+                              // 날짜 구분선
+                              if (showDateDivider)
+                                Container(
+                                  margin: const EdgeInsets.symmetric(vertical: 16),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Divider(color: Colors.grey[300]),
                                       ),
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                                        child: Text(
+                                          _formatDate(message.createdAt),
+                                          style: TextStyle(
+                                            color: Colors.grey[600],
+                                            fontSize: 12,
+                                          ),
+                                        ),
+                                      ),
+                                      Expanded(
+                                        child: Divider(color: Colors.grey[300]),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              
+                              // 메시지 본문
+                              Container(
+                                margin: EdgeInsets.only(
+                                  bottom: isSameSenderAsNext ? 3 : 10,
+                                  left: isMyMessage ? 60 : 0,
+                                  right: isMyMessage ? 0 : 60,
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: isMyMessage
+                                      ? CrossAxisAlignment.end
+                                      : CrossAxisAlignment.start,
+                                  children: [
+                                    // 상대방 이름 (첫 메시지에만)
+                                    if (!isMyMessage && !isSameSenderAsPrev)
+                                      Padding(
+                                        padding: const EdgeInsets.only(left: 12, bottom: 4),
+                                        child: Text(
+                                          message.senderNickname,
+                                          style: const TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                      ),
+                                    
+                                    // 메시지와 시간을 포함한 Row
+                                    Row(
+                                      mainAxisAlignment: isMyMessage
+                                          ? MainAxisAlignment.end
+                                          : MainAxisAlignment.start,
+                                      crossAxisAlignment: CrossAxisAlignment.end,
+                                      children: [
+                                        // 시간 (내 메시지일 때 왼쪽에)
+                                        if (isMyMessage && !isSameTimeAsNext) ...[
+                                          Padding(
+                                            padding: const EdgeInsets.only(right: 6, bottom: 2),
+                                            child: Text(
+                                              _formatTimeOnly(message.createdAt),
+                                              style: TextStyle(
+                                                fontSize: 11,
+                                                color: Colors.grey[600],
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                        
+                                        // 메시지 버블
+                                        Flexible(
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 16,
+                                              vertical: 10,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: isMyMessage
+                                                  ? Theme.of(context).primaryColor
+                                                  : Colors.grey[200],
+                                              borderRadius: BorderRadius.only(
+                                                topLeft: Radius.circular(
+                                                  !isMyMessage && !isSameSenderAsPrev ? 4 : 18
+                                                ),
+                                                topRight: Radius.circular(
+                                                  isMyMessage && !isSameSenderAsPrev ? 4 : 18
+                                                ),
+                                                bottomLeft: Radius.circular(18),
+                                                bottomRight: Radius.circular(18),
+                                              ),
+                                            ),
+                                            child: ConstrainedBox(
+                                              constraints: BoxConstraints(
+                                                maxWidth: MediaQuery.of(context).size.width * 0.7,
+                                              ),
+                                              child: Text(
+                                                message.message,
+                                                style: TextStyle(
+                                                  color: isMyMessage
+                                                      ? Colors.white
+                                                      : Colors.black87,
+                                                  fontSize: 15,
+                                                  height: 1.3,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                        
+                                        // 시간 (상대방 메시지일 때 오른쪽에)
+                                        if (!isMyMessage && !isSameTimeAsNext) ...[
+                                          Padding(
+                                            padding: const EdgeInsets.only(left: 6, bottom: 2),
+                                            child: Text(
+                                              _formatTimeOnly(message.createdAt),
+                                              style: TextStyle(
+                                                fontSize: 11,
+                                                color: Colors.grey[600],
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ],
                                     ),
-                                    const SizedBox(height: 4),
                                   ],
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 16,
-                                      vertical: 10,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: isMyMessage
-                                          ? Theme.of(context).primaryColor
-                                          : Colors.grey[200],
-                                      borderRadius: BorderRadius.circular(20),
-                                    ),
-                                    child: Text(
-                                      message.message,
-                                      style: TextStyle(
-                                        color: isMyMessage
-                                            ? Colors.white
-                                            : Colors.black87,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    _formatTime(message.createdAt),
-                                    style: const TextStyle(
-                                      fontSize: 11,
-                                      color: Colors.grey,
-                                    ),
-                                  ),
-                                ],
+                                ),
                               ),
-                            ),
+                            ],
                           );
                         },
                       );
@@ -299,18 +397,42 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
     );
   }
 
-  String _formatTime(DateTime dateTime) {
+  // 날짜 포맷팅
+  String _formatDate(DateTime dateTime) {
     final now = DateTime.now();
-    final difference = now.difference(dateTime);
-
-    if (difference.inDays > 0) {
-      return '${difference.inDays}일 전';
-    } else if (difference.inHours > 0) {
-      return '${difference.inHours}시간 전';
-    } else if (difference.inMinutes > 0) {
-      return '${difference.inMinutes}분 전';
+    final date = DateTime(dateTime.year, dateTime.month, dateTime.day);
+    final today = DateTime(now.year, now.month, now.day);
+    final yesterday = today.subtract(const Duration(days: 1));
+    
+    if (date == today) {
+      return '오늘';
+    } else if (date == yesterday) {
+      return '어제';
+    } else if (date.year == today.year) {
+      return DateFormat('M월 d일').format(dateTime);
     } else {
-      return '방금 전';
+      return DateFormat('yyyy년 M월 d일').format(dateTime);
     }
   }
+  
+  // 시간만 포맷팅
+  String _formatTimeOnly(DateTime dateTime) {
+    return DateFormat('a h:mm', 'ko_KR').format(dateTime);
+  }
+  
+  // 같은 날인지 확인
+  bool _isSameDay(DateTime date1, DateTime date2) {
+    return date1.year == date2.year &&
+        date1.month == date2.month &&
+        date1.day == date2.day;
+  }
+  
+  // 같은 분인지 확인 (삭제 - 더 이상 사용하지 않음)
+  // bool _isSameMinute(DateTime date1, DateTime date2) {
+  //   return date1.year == date2.year &&
+  //       date1.month == date2.month &&
+  //       date1.day == date2.day &&
+  //       date1.hour == date2.hour &&
+  //       date1.minute == date2.minute;
+  // }
 }
