@@ -17,15 +17,17 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
   
-  final List<Widget> _screens = [
-    const StoryScreen(),
-    const CreateStoryScreen(), 
-    const ProfileScreen(),
-  ];
+  late final List<Widget> _screens;
+  final GlobalKey<StoryScreenState> _storyScreenKey = GlobalKey<StoryScreenState>();
   
   @override
   void initState() {
     super.initState();
+    _screens = [
+      StoryScreen(key: _storyScreenKey),
+      const CreateStoryScreen(), 
+      const ProfileScreen(),
+    ];
     _checkGuideStatus();
   }
   
@@ -68,6 +70,10 @@ class _HomeScreenState extends State<HomeScreen> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
         onDestinationSelected: (index) {
+          // 홈 탭으로 돌아왔을 때 스토리 다시 로드
+          if (index == 0 && _selectedIndex != 0) {
+            _storyScreenKey.currentState?.loadStories();
+          }
           setState(() {
             _selectedIndex = index;
           });

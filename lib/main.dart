@@ -12,6 +12,8 @@ import 'screens/home_screen.dart';
 import 'screens/guide_apply_screen.dart';
 import 'screens/bookmarks/bookmarks_screen.dart';
 import 'screens/my_stories_screen.dart';
+import 'screens/region_stories_screen.dart';
+import 'screens/comments_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -44,13 +46,33 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
         initialRoute: '/',
-        routes: {
-          '/': (context) => const SplashScreen(),
-          '/login': (context) => const LoginScreen(),
-          '/home': (context) => const HomeScreen(),
-          '/guide-apply': (context) => const GuideApplyScreen(),
-          '/bookmarks': (context) => const BookmarksScreen(),
-          '/my-stories': (context) => const MyStoriesScreen(),
+        onGenerateRoute: (settings) {
+          switch (settings.name) {
+            case '/':
+              return MaterialPageRoute(builder: (_) => const SplashScreen());
+            case '/login':
+              return MaterialPageRoute(builder: (_) => const LoginScreen());
+            case '/home':
+              return MaterialPageRoute(builder: (_) => const HomeScreen());
+            case '/guide-apply':
+              return MaterialPageRoute(builder: (_) => const GuideApplyScreen());
+            case '/bookmarks':
+              return MaterialPageRoute(builder: (_) => const BookmarksScreen());
+            case '/my-stories':
+              return MaterialPageRoute(builder: (_) => const MyStoriesScreen());
+            case '/region-stories':
+              final String regionCategory = settings.arguments as String;
+              return MaterialPageRoute(
+                builder: (_) => RegionStoriesScreen(regionCategory: regionCategory),
+              );
+            case '/comments':
+              final String storyId = settings.arguments as String;
+              return MaterialPageRoute(
+                builder: (_) => CommentsScreen(storyId: storyId),
+              );
+            default:
+              return MaterialPageRoute(builder: (_) => const SplashScreen());
+          }
         },
       ),
     );

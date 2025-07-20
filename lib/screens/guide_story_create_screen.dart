@@ -7,7 +7,7 @@ import '../providers/story_provider.dart';
 import '../models/story.dart';
 import '../models/simple_region.dart';
 import '../services/story_service.dart';
-import 'region_selection_screen.dart';
+import 'create_region_selection_screen.dart';
 
 class GuideStoryCreateScreen extends StatefulWidget {
   const GuideStoryCreateScreen({super.key});
@@ -63,7 +63,7 @@ class _GuideStoryCreateScreenState extends State<GuideStoryCreateScreen> {
     await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => const RegionSelectionScreen(),
+        builder: (context) => const CreateRegionSelectionScreen(),
       ),
     );
     
@@ -71,7 +71,7 @@ class _GuideStoryCreateScreenState extends State<GuideStoryCreateScreen> {
     if (mounted) {
       final regionProvider = context.read<RegionProvider>();
       setState(() {
-        _selectedRegion = regionProvider.selectedSimpleRegion;
+        _selectedRegion = regionProvider.selectedCreateRegion;
       });
     }
   }
@@ -112,7 +112,9 @@ class _GuideStoryCreateScreenState extends State<GuideStoryCreateScreen> {
         mediaUrl: uploadResult['media_url'],
         thumbnailUrl: uploadResult['thumbnail_url'],
         category: _categoryController.text.isNotEmpty ? _categoryController.text : null,
-        regionId: _selectedRegion!.id,
+        regionName: _selectedRegion!.name, // 지역 이름 전달
+        region1: _selectedRegion!.parentName, // 큰 지역 (수도권, 강원 등)
+        region2: _selectedRegion!.name, // 세부 도시
       );
 
       if (mounted) {

@@ -9,13 +9,15 @@ class RegionProvider extends ChangeNotifier {
   List<Region> _regions = [];
   List<RegionMapData> _mapData = [];
   Region? _selectedRegion;
-  SimpleRegion? _selectedSimpleRegion;
+  SimpleRegion? _selectedSimpleRegion; // 홈 화면용
+  SimpleRegion? _selectedCreateRegion; // 생성 화면용
   bool _isLoading = false;
 
   List<Region> get regions => _regions;
   List<RegionMapData> get mapData => _mapData;
   Region? get selectedRegion => _selectedRegion;
   SimpleRegion? get selectedSimpleRegion => _selectedSimpleRegion;
+  SimpleRegion? get selectedCreateRegion => _selectedCreateRegion;
   bool get isLoading => _isLoading;
 
   /// 지역 목록 로드
@@ -78,8 +80,14 @@ class RegionProvider extends ChangeNotifier {
   }
   
   /// 간단한 지역 선택 (새로운 UI용)
-  Future<void> setSelectedRegion(SimpleRegion region) async {
+  Future<void> setSelectedRegion(SimpleRegion? region) async {
     _selectedSimpleRegion = region;
+    notifyListeners();
+  }
+  
+  /// 생성 화면용 지역 선택
+  Future<void> setSelectedCreateRegion(SimpleRegion? region) async {
+    _selectedCreateRegion = region;
     notifyListeners();
   }
 }

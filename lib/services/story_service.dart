@@ -6,6 +6,7 @@ import 'package:http_parser/http_parser.dart' as http_parser;
 import '../constants/api_constants.dart';
 import '../models/story.dart';
 import 'auth_service.dart';
+import '../data/region_data.dart';
 
 class StoryService {
   static final _authService = AuthService();
@@ -79,6 +80,32 @@ class StoryService {
     return null;
   }
 
+  /// 지역 이름으로 지역 ID 검색
+  Future<String?> findRegionIdByName(String cityName) async {
+    try {
+      final token = await _authService.getAccessToken();
+      final headers = {
+        'Content-Type': 'application/json',
+        if (token != null) 'Authorization': 'Bearer $token',
+      };
+
+      final uri = Uri.parse('${ApiConstants.baseUrl}/regions/search-by-name')
+          .replace(queryParameters: {'city': cityName});
+
+      final response = await http.get(uri, headers: headers);
+      
+      if (response.statusCode == 200) {
+        final List<dynamic> regions = jsonDecode(response.body);
+        if (regions.isNotEmpty) {
+          return regions[0]['id'];
+        }
+      }
+    } catch (error) {
+      debugPrint('지역 ID 검색 에러: $error');
+    }
+    return null;
+  }
+
   /// 스토리 생성
   Future<bool> createStory({
     required String title,
@@ -88,10 +115,30 @@ class StoryService {
     String? thumbnailUrl,
     String? category,
     String? regionId,
+    String? regionName, // 지역 이름 (예: 서울, 부산 등)
+    String? region1, // 큰 지역 (수도권, 강원 등)
+    String? region2, // 세부 도시
   }) async {
     try {
       final token = await _authService.getAccessToken();
       if (token == null) return false;
+
+      // 새로운 지역 구조에 망게 region_id1, region_id2 설정
+      String? finalRegion1 = region1;
+      String? finalRegion2 = region2;
+      
+      // region1, region2가 직접 전달되지 않은 경우에만 regionName으로 찾기
+      if (finalRegion1 == null && finalRegion2 == null && regionName != null) {
+        // regionName은 도시명 (예: 서울, 부산)
+        finalRegion2 = regionName;
+        // 해당 도시가 어떤 카테고리에 속하는지 찾기
+        finalRegion1 = RegionData.getCategoryByCity(regionName);
+        
+        if (finalRegion1 == null) {
+          debugPrint('지역 카테고리를 찾을 수 없음: $regionName');
+          return false;
+        }
+      }
 
       final response = await http.post(
         Uri.parse('${ApiConstants.baseUrl}/stories/'),
@@ -106,7 +153,8 @@ class StoryService {
           'media_url': mediaUrl,
           'thumbnail_url': thumbnailUrl,
           'category': category,
-          'region_id': regionId,
+          'region_id1': finalRegion1,
+          'region_id2': finalRegion2,
         }),
       );
 
@@ -123,7 +171,8 @@ class StoryService {
           'media_url': mediaUrl,
           'thumbnail_url': thumbnailUrl,
           'category': category,
-          'region_id': regionId,
+          'region_id1': finalRegion1,
+          'region_id2': finalRegion2,
         })}');
         debugPrint('응답: ${response.body}');
         return false;

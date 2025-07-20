@@ -15,6 +15,7 @@ class _RegionSelectionScreenState extends State<RegionSelectionScreen> {
   
   // 지역 데이터 구조
   final Map<String, List<String>> regionData = {
+    '전체': ['전체 지역'],
     '수도권': [
       '서울', '인천', '수원', '성남', '의정부', '안양', '부천', '광명', '평택', '동두천',
       '안산', '고양', '과천', '구리', '남양주', '오산', '시흥', '군포', '의왕', '하남',
@@ -136,16 +137,25 @@ class _RegionSelectionScreenState extends State<RegionSelectionScreen> {
                     itemBuilder: (context, index) {
                       final subRegion = regionData[selectedMainRegion]![index];
                       final regionProvider = context.watch<RegionProvider>();
-                      final isSelected = regionProvider.selectedSimpleRegion?.name == subRegion;
+                      final isSelected = subRegion == '전체 지역' 
+                          ? regionProvider.selectedSimpleRegion == null
+                          : regionProvider.selectedSimpleRegion?.name == subRegion;
                       
                       return InkWell(
                         onTap: () async {
                           // 선택한 지역 정보를 Provider에 저장
-                          final region = SimpleRegion(
-                            id: '${selectedMainRegion}_$subRegion',
-                            name: subRegion,
-                            parentName: selectedMainRegion,
-                          );
+                          SimpleRegion? region;
+                          
+                          if (subRegion == '전체 지역') {
+                            // 전체 지역 선택 시 null로 설정
+                            region = null;
+                          } else {
+                            region = SimpleRegion(
+                              id: '${selectedMainRegion}_$subRegion',
+                              name: subRegion,
+                              parentName: selectedMainRegion,
+                            );
+                          }
                           
                           await regionProvider.setSelectedRegion(region);
                           

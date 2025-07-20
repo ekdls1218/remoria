@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import '../models/story.dart';
+import '../models/simple_region.dart';
 import '../constants/api_constants.dart';
 import '../services/auth_service.dart';
 
@@ -9,14 +10,18 @@ class StoryProvider extends ChangeNotifier {
   final AuthService _authService = AuthService();
   
   List<Story> _stories = [];
+  List<Story> _regionalStories = [];
   bool _isLoading = false;
+  bool _isLoadingRegional = false;
   bool _hasMore = true;
   int _currentPage = 1;
   String? _selectedRegionId;
   SortOrder _sortOrder = SortOrder.latest;
 
   List<Story> get stories => _stories;
+  List<Story> get regionalStories => _regionalStories;
   bool get isLoading => _isLoading;
+  bool get isLoadingRegional => _isLoadingRegional;
   bool get hasMore => _hasMore;
 
   /// 스토리 목록 로드
@@ -74,6 +79,54 @@ class StoryProvider extends ChangeNotifier {
       debugPrint('스토리 로드 에러: $error');
     } finally {
       _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  /// 지역별 인기 스토리 로드
+  Future<void> loadRegionalStories(SimpleRegion? region) async {
+    _isLoadingRegional = true;
+    notifyListeners();
+
+    try {
+      final token = await _authService.getAccessToken();
+      final headers = {
+        'Content-Type': 'application/json',
+        if (token != null) 'Authorization': 'Bearer $token',
+      };
+
+      final queryParams = {
+        'page': '1',
+        'limit': '10',
+        'sort': 'popular', // 인기순으로 고정
+      };
+      
+      // 지역이 선택되면 해당 시 이름으로 필터링
+      if (region != null && region.name != null) {
+        queryParams['city'] = region.name;
+      }
+
+      final uri = Uri.parse('${ApiConstants.baseUrl}/stories')
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri, headers: headers);
+      
+      debugPrint('지역별 스토리 요청 URL: $uri');
+      debugPrint('응답 상태 코드: ${response.statusCode}');
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        _regionalStories = (data['stories'] as List)
+            .map((json) => Story.fromJson(json))
+            .toList();
+      } else {
+        _regionalStories = [];
+      }
+    } catch (error) {
+      debugPrint('지역별 스토리 로드 에러: $error');
+      _regionalStories = [];
+    } finally {
+      _isLoadingRegional = false;
       notifyListeners();
     }
   }
@@ -306,5 +359,151 @@ class StoryProvider extends ChangeNotifier {
       debugPrint('댓글 조회 에러: $error');
     }
     return [];
+  }
+
+
+
+  /// 지역별 스토리 목록 조회 (페이지네이션 지원)
+  Future<List<Story>> getRegionalStories({
+    required String cityName,
+    int page = 1,
+    int limit = 20,
+  }) async {
+    try {
+      final token = await _authService.getAccessToken();
+      final headers = {
+        'Content-Type': 'application/json',
+        if (token != null) 'Authorization': 'Bearer $token',
+      };
+
+      final queryParams = {
+        'city': cityName,
+        'page': page.toString(),
+        'limit': limit.toString(),
+        'sort': 'latest',
+      };
+
+      final uri = Uri.parse('${ApiConstants.baseUrl}/stories')
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri, headers: headers);
+      
+      debugPrint('지역별 스토리 요청 URL: $uri');
+      debugPrint('응답 상태 코드: ${response.statusCode}');
+      
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        return (data['stories'] as List)
+            .map((json) => Story.fromJson(json))
+            .toList();
+      }
+    } catch (error) {
+      debugPrint('지역별 스토리 조회 에러: $error');
+    }
+    return [];
+  }
+
+  /// 지역 카테고리별 스토리 목록 조회 (region_id1 기준)
+  Future<Map<String, dynamic>> getStoriesByRegion({
+    required String regionCategory,
+    int page = 1,
+    int limit = 20,
+  }) async {
+    try {
+      final token = await _authService.getAccessToken();
+      final headers = {
+        'Content-Type': 'application/json',
+        if (token != null) 'Authorization': 'Bearer $token',
+      };
+
+      final queryParams = {
+        'region_category': regionCategory,
+        'page': page.toString(),
+        'limit': limit.toString(),
+        'sort': 'popular', // 인기순으로 정렬
+      };
+
+      final uri = Uri.parse('${ApiConstants.baseUrl}/stories')
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri, headers: headers);
+      
+      debugPrint('지역 카테고리별 스토리 요청 URL: $uri');
+      debugPrint('응답 상태 코드: ${response.statusCode}');
+      
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        final List<Story> stories = (data['stories'] as List)
+            .map((json) => Story.fromJson(json))
+            .toList();
+        
+        return {
+          'stories': stories,
+          'total': data['total'] ?? stories.length,
+          'page': data['page'] ?? page,
+          'limit': data['limit'] ?? limit,
+        };
+      }
+    } catch (error) {
+      debugPrint('지역 카테고리별 스토리 조회 에러: $error');
+    }
+    return {
+      'stories': <Story>[],
+      'total': 0,
+      'page': page,
+      'limit': limit,
+    };
+  }
+
+  /// 도시별 스토리 목록 조회 (region_id2 기준)
+  Future<Map<String, dynamic>> getStoriesByCity({
+    required String city,
+    int page = 1,
+    int limit = 20,
+  }) async {
+    try {
+      final token = await _authService.getAccessToken();
+      final headers = {
+        'Content-Type': 'application/json',
+        if (token != null) 'Authorization': 'Bearer $token',
+      };
+
+      final queryParams = {
+        'city': city,
+        'page': page.toString(),
+        'limit': limit.toString(),
+        'sort': 'popular', // 인기순으로 정렬
+      };
+
+      final uri = Uri.parse('${ApiConstants.baseUrl}/stories')
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri, headers: headers);
+      
+      debugPrint('도시별 스토리 요청 URL: $uri');
+      debugPrint('응답 상태 코드: ${response.statusCode}');
+      
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        final List<Story> stories = (data['stories'] as List)
+            .map((json) => Story.fromJson(json))
+            .toList();
+        
+        return {
+          'stories': stories,
+          'total': data['total'] ?? stories.length,
+          'page': data['page'] ?? page,
+          'limit': data['limit'] ?? limit,
+        };
+      }
+    } catch (error) {
+      debugPrint('도시별 스토리 조회 에러: $error');
+    }
+    return {
+      'stories': <Story>[],
+      'total': 0,
+      'page': page,
+      'limit': limit,
+    };
   }
 }

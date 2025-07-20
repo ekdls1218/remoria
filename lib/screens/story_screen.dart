@@ -6,16 +6,20 @@ import '../models/story.dart';
 import '../utils/network_image_helper.dart';
 import 'region_selection_screen.dart';
 import 'story_detail_screen.dart';
+import 'regional_stories_screen.dart';
+import 'region_stories_screen.dart';
+import '../data/region_data.dart';
 import 'package:video_player/video_player.dart';
+import 'dart:math' as math;
 
 class StoryScreen extends StatefulWidget {
   const StoryScreen({super.key});
 
   @override
-  State<StoryScreen> createState() => _StoryScreenState();
+  State<StoryScreen> createState() => StoryScreenState();
 }
 
-class _StoryScreenState extends State<StoryScreen> {
+class StoryScreenState extends State<StoryScreen> {
   SortOrder _sortOrder = SortOrder.latest;
   
   @override
@@ -23,9 +27,20 @@ class _StoryScreenState extends State<StoryScreen> {
     super.initState();
     // 초기 데이터 로드
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<StoryProvider>().loadStories();
-      context.read<RegionProvider>().loadRegions();
+      loadStories();
     });
+  }
+  
+  void loadStories() {
+    // 전체 스토리 로드 (지역 필터 없이)
+    final storyProvider = context.read<StoryProvider>();
+    storyProvider.setSelectedRegion(null); // 지역 필터 초기화
+    storyProvider.loadStories();
+    context.read<RegionProvider>().loadRegions();
+  }
+  
+  void _loadRegionalStories() {
+    // 지역별 스토리는 지도 클릭 시에만 사용하므로 이 메서드는 사용하지 않음
   }
 
   @override
@@ -43,54 +58,6 @@ class _StoryScreenState extends State<StoryScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    // 지역 선택 버튼
-                    Consumer<RegionProvider>(
-                      builder: (context, regionProvider, child) {
-                        final selectedRegion = regionProvider.selectedSimpleRegion;
-                        return InkWell(
-                          onTap: () async {
-                            await Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => const RegionSelectionScreen(),
-                              ),
-                            );
-                            
-                            if (mounted) {
-                              context.read<StoryProvider>().loadStories();
-                            }
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 8,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.grey[100],
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Row(
-                              children: [
-                                const Icon(Icons.location_on, size: 20),
-                                const SizedBox(width: 4),
-                                Text(
-                                  selectedRegion?.displayName ?? '전체 지역',
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                                const SizedBox(width: 4),
-                                const Icon(
-                                  Icons.arrow_drop_down,
-                                  size: 20,
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                    
                     // 정렬 토글
                     SegmentedButton<SortOrder>(
                       segments: const [
@@ -185,63 +152,181 @@ class _StoryScreenState extends State<StoryScreen> {
                             ),
                           ),
                         );
-                        },
-                        );
-                        },
-                        ),
-                        ),
-              
-              // 지역별 스토리 제목
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
-                child: const Text(
-                  '지역별 스토리',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
+                      },
+                    );
+                  },
                 ),
               ),
               
-              // 지도 이미지
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  return GestureDetector(
-                    onTapDown: (TapDownDetails details) {
-                      final RenderBox box = context.findRenderObject() as RenderBox;
-                      final Offset localPosition = box.globalToLocal(details.globalPosition);
-                      final double dx = localPosition.dx / constraints.maxWidth;
-                      final double dy = localPosition.dy / constraints.maxHeight;
-                      
-                      // 각 도별 영역 판별
-                      if (dx > 0.6 && dy < 0.3) {
-                        print('강원도가 찍혔습니다');
-                      } else if (dx < 0.4 && dy < 0.4) {
-                        print('경기도가 찍혔습니다');
-                      } else if (dx < 0.3 && dy > 0.3 && dy < 0.5) {
-                        print('충청도가 찍혔습니다');
-                      } else if (dx < 0.4 && dy > 0.5 && dy < 0.8) {
-                        print('전라도가 찍혔습니다');
-                      } else if (dx > 0.5 && dy > 0.4 && dy < 0.8) {
-                        print('경상도가 찍혔습니다');
-                      } else if (dx < 0.5 && dy > 0.85) {
-                        print('제주도가 찍혔습니다');
-                      } else {
-                        print('선택된 지역이 없습니다');
-                      }
-                      
-                      // 디버깅용 좌표 출력
-                      print('Tap position: dx=$dx, dy=$dy');
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.all(16),
-                      child: Image.asset(
-                        'assets/images/korea_map.png',
-                        fit: BoxFit.contain,
+              // 지역별 스토리 섹션
+              Container(
+                color: Colors.white,
+                margin: const EdgeInsets.only(top: 16),
+                child: Column(
+                  children: [
+                    // 지역별 스토리 헤더
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            '지역별 스토리',
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          // 지역 선택 버튼
+                          Consumer<RegionProvider>(
+                            builder: (context, regionProvider, child) {
+                              final selectedRegion = regionProvider.selectedSimpleRegion;
+                              return InkWell(
+                                onTap: () async {
+                                  final result = await Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) => const RegionSelectionScreen(),
+                                    ),
+                                  );
+                                  
+                                  // 지역이 선택되었고 전체 지역이 아닌 경우
+                                  if (mounted && regionProvider.selectedSimpleRegion != null) {
+                                    // 선택된 세부 지역의 스토리 화면으로 이동
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) => RegionStoriesScreen(
+                                          regionCategory: regionProvider.selectedSimpleRegion!.name,
+                                          isDetailedRegion: true,  // 세부 지역임을 표시
+                                        ),
+                                      ),
+                                    );
+                                  }
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 6,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.grey[100],
+                                    borderRadius: BorderRadius.circular(20),
+                                    border: Border.all(
+                                      color: Colors.grey[300]!,
+                                      width: 1,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.location_on,
+                                        size: 16,
+                                        color: Colors.grey[700],
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        selectedRegion?.displayName ?? '전체 지역',
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w500,
+                                          color: Colors.grey[700],
+                                        ),
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Icon(
+                                        Icons.arrow_drop_down,
+                                        size: 20,
+                                        color: Colors.grey[700],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ],
                       ),
                     ),
-                  );
-                },
+                    
+                    // 지역별 인기 스토리 리스트 (제거)
+                    
+                    const SizedBox(height: 20),
+                    
+                    // 지도 이미지
+                    GestureDetector(
+                      onTapDown: (TapDownDetails details) {
+                        // 이미지의 실제 렌더링된 크기를 기준으로 계산
+                        final RenderBox box = context.findRenderObject() as RenderBox;
+                        final Offset localPosition = details.localPosition;
+                        
+                        // 이미지 컨테이너의 패딩을 고려
+                        final double imageWidth = MediaQuery.of(context).size.width - 32; // padding 16 * 2
+                        final double imageHeight = imageWidth * 1.2; // 한국 지도의 대략적인 비율
+                        
+                        final double dx = localPosition.dx / imageWidth;
+                        final double dy = localPosition.dy / imageHeight;
+                        
+                        // 클릭 좌표 출력
+                        print('=== 지도 클릭 ===');
+                        print('절대 좌표: x=${localPosition.dx}, y=${localPosition.dy}');
+                        print('상대 좌표: x=$dx, y=$dy');
+                        print('이미지 크기: $imageWidth x $imageHeight');
+                        
+                        // 각 지역의 중심점 정의 (실제 클릭 로그를 기반으로 조정)
+                        final Map<String, Map<String, double>> regionCenters = {
+                          '수도권': {'x': 0.40, 'y': 0.25},   // 서울/경기 위치
+                          '강원': {'x': 0.60, 'y': 0.20},     // 강원도 중심
+                          '충청': {'x': 0.43, 'y': 0.42},     // 충청도 중심  
+                          '전라': {'x': 0.40, 'y': 0.65},     // 전라도 중심
+                          '경상': {'x': 0.67, 'y': 0.55},     // 경상도 중심
+                        };
+                        
+                        // 클릭 지점에서 가장 가까운 지역 찾기
+                        String? selectedRegion;
+                        double minDistance = double.infinity;
+                        
+                        regionCenters.forEach((region, center) {
+                          // 유클리드 거리 계산
+                          double distance = math.sqrt(
+                            math.pow(dx - center['x']!, 2) + 
+                            math.pow(dy - center['y']!, 2)
+                          );
+                          
+                          print('$region - 중심점: (${center['x']}, ${center['y']}), 거리: $distance');
+                          
+                          // 반경 0.25 내에 있으면서 가장 가까운 지역 선택
+                          if (distance < 0.25 && distance < minDistance) {
+                            minDistance = distance;
+                            selectedRegion = region;
+                          }
+                        });
+                        
+                        print('선택된 지역: $selectedRegion');
+                        print('================');
+                        
+                        if (selectedRegion != null) {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => RegionStoriesScreen(
+                                regionCategory: selectedRegion!,
+                              ),
+                            ),
+                          );
+                        }
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.all(16),
+                        child: Image.asset(
+                          'assets/images/korea_map.png',
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -478,6 +563,183 @@ class _StoryThumbnailCard extends StatelessWidget {
   }
   
   String _formatViewCount(int count) {
+    if (count >= 1000000) {
+      return '${(count / 1000000).toStringAsFixed(1)}M';
+    } else if (count >= 1000) {
+      return '${(count / 1000).toStringAsFixed(1)}K';
+    }
+    return count.toString();
+  }
+}
+
+// 지역별 인기 스토리 카드
+class _RegionalStoryCard extends StatelessWidget {
+  final Story story;
+  final int rank;
+  final VoidCallback onTap;
+
+  const _RegionalStoryCard({
+    required this.story,
+    required this.rank,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          color: Colors.grey[100],
+        ),
+        child: Stack(
+          children: [
+            // 썸네일
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: _buildThumbnail(),
+            ),
+            
+            // 그라데이션 오버레이
+            Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Colors.transparent,
+                    Colors.black.withOpacity(0.7),
+                  ],
+                ),
+              ),
+            ),
+            
+            // 순위 배지
+            Positioned(
+              top: 8,
+              left: 8,
+              child: Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: rank <= 3 ? Colors.orange : Colors.grey[700],
+                  shape: BoxShape.circle,
+                ),
+                child: Center(
+                  child: Text(
+                    rank.toString(),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            
+            // 하단 정보
+            Positioned(
+              left: 12,
+              right: 12,
+              bottom: 12,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    story.title,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      height: 1.2,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.favorite,
+                        size: 14,
+                        color: Colors.white.withOpacity(0.9),
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        _formatCount(story.likeCount),
+                        style: TextStyle(
+                          color: Colors.white.withOpacity(0.9),
+                          fontSize: 12,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Icon(
+                        Icons.remove_red_eye,
+                        size: 14,
+                        color: Colors.white.withOpacity(0.9),
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        _formatCount(story.viewCount),
+                        style: TextStyle(
+                          color: Colors.white.withOpacity(0.9),
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildThumbnail() {
+    if (story.thumbnailUrl != null && story.thumbnailUrl!.isNotEmpty) {
+      return NetworkImageHelper.loadImage(
+        url: story.thumbnailUrl!,
+        fit: BoxFit.cover,
+        width: double.infinity,
+        height: double.infinity,
+        errorWidget: _buildPlaceholder(),
+      );
+    }
+    
+    if (story.mediaType == MediaType.image && story.mediaUrl.isNotEmpty) {
+      return NetworkImageHelper.loadImage(
+        url: story.mediaUrl,
+        fit: BoxFit.cover,
+        width: double.infinity,
+        height: double.infinity,
+        errorWidget: _buildPlaceholder(),
+      );
+    }
+    
+    return _buildPlaceholder();
+  }
+
+  Widget _buildPlaceholder() {
+    return Container(
+      color: Colors.grey[300],
+      child: Center(
+        child: Icon(
+          story.mediaType == MediaType.video ? Icons.movie : Icons.image,
+          color: Colors.grey[600],
+          size: 40,
+        ),
+      ),
+    );
+  }
+  
+  String _formatCount(int count) {
     if (count >= 1000000) {
       return '${(count / 1000000).toStringAsFixed(1)}M';
     } else if (count >= 1000) {
