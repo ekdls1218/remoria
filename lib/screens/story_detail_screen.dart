@@ -46,6 +46,9 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
     
     // 초기 비디오 로드
     _loadVideo(_currentIndex);
+    
+    // 초기 조회수 증가
+    _incrementViewCount(_currentIndex);
   }
 
   @override
@@ -109,6 +112,9 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
       _currentIndex = index;
     });
     
+    // 조회수 증가
+    _incrementViewCount(index);
+    
     // 새 비디오 재생
     _loadVideo(index);
     if (_videoControllers.containsKey(index)) {
@@ -117,6 +123,16 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
     
     // 다음 비디오 미리 로드
     _loadVideo(index + 1);
+  }
+  
+  void _incrementViewCount(int index) async {
+    if (index < 0 || index >= widget.stories.length) return;
+    
+    final story = widget.stories[index];
+    final storyProvider = Provider.of<StoryProvider>(context, listen: false);
+    
+    // 서버에 조회수 증가 요청
+    await storyProvider.incrementViewCount(story.id);
   }
 
   void _showMoreOptions(BuildContext context, Story story) {

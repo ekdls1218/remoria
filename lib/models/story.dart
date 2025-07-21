@@ -116,6 +116,7 @@ class Story {
     bool? isBookmarked,
     int? likeCount,
     int? commentsCount,
+    int? viewCount,
   }) {
     return Story(
       id: id,
@@ -128,7 +129,7 @@ class Story {
       thumbnailUrl: thumbnailUrl,
       category: category,
       regionId: regionId,
-      viewCount: viewCount,
+      viewCount: viewCount ?? this.viewCount,
       likeCount: likeCount ?? this.likeCount,
       isActive: isActive,
       createdAt: createdAt,

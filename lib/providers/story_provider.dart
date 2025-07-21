@@ -506,4 +506,38 @@ class StoryProvider extends ChangeNotifier {
       'limit': limit,
     };
   }
+  
+  /// 조회수 증가
+  Future<void> incrementViewCount(String storyId) async {
+    try {
+      final token = await _authService.getAccessToken();
+      final headers = {
+        'Content-Type': 'application/json',
+        if (token != null) 'Authorization': 'Bearer $token',
+      };
+
+      final response = await http.post(
+        Uri.parse('${ApiConstants.baseUrl}/stories/$storyId/view'),
+        headers: headers,
+      );
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        final viewCount = data['view_count'] as int;
+
+        // 스토리 업데이트
+        final index = _stories.indexWhere((s) => s.id == storyId);
+        if (index != -1) {
+          _stories[index] = _stories[index].copyWith(
+            viewCount: viewCount,
+          );
+          notifyListeners();
+        }
+        
+        debugPrint('조회수 업데이트: $storyId - $viewCount회');
+      }
+    } catch (error) {
+      debugPrint('조회수 증가 에러: $error');
+    }
+  }
 }

@@ -435,44 +435,27 @@ class _StoryThumbnailCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     
-                    // 지역 및 조회수
-                    Row(
-                      children: [
-                        if (story.regionName != null) ...[
+                    // 지역 정보만 표시 (조회수 제거)
+                    if (story.regionName != null)
+                      Row(
+                        children: [
                           Icon(
                             Icons.location_on,
                             size: 14,
                             color: Colors.white.withOpacity(0.9),
                           ),
                           const SizedBox(width: 4),
-                          Expanded(
-                            child: Text(
-                              story.regionName!,
-                              style: TextStyle(
-                                color: Colors.white.withOpacity(0.9),
-                                fontSize: 12,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                          Text(
+                            story.regionName!,
+                            style: TextStyle(
+                              color: Colors.white.withOpacity(0.9),
+                              fontSize: 12,
                             ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ],
-                        const SizedBox(width: 8),
-                        Icon(
-                          Icons.remove_red_eye,
-                          size: 14,
-                          color: Colors.white.withOpacity(0.9),
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          _formatViewCount(story.viewCount),
-                          style: TextStyle(
-                            color: Colors.white.withOpacity(0.9),
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
                   ],
                 ),
               ),

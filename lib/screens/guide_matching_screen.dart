@@ -202,62 +202,76 @@ class _GuideMatchingScreenState extends State<GuideMatchingScreen> {
                           ),
                         ],
                         
-                        // 수락된 요청에 대한 채팅 버튼
+                        // 수락된 요청에 대한 채팅 버튼 및 매칭 끊기 버튼
                         if (request.status == MatchingStatus.accepted) ...[
                           const SizedBox(height: 12),
-                          SizedBox(
-                            width: double.infinity,
-                            child: ElevatedButton.icon(
-                              onPressed: () async {
-                                if (request.chatRoomId != null) {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) => ChatRoomScreen(
-                                        roomId: request.chatRoomId!,
-                                      ),
-                                    ),
-                                  );
-                                } else {
-                                  // 채팅방 ID가 없는 경우 채팅방 목록에서 찾기
-                                  print('[GuideMatchingScreen] No chat room ID, trying to find from chat rooms');
-                                  await context.read<MatchingProvider>().loadChatRooms();
-                                  final chatRooms = context.read<MatchingProvider>().chatRooms;
-                                  
-                                  // 현재 사용자(가이드)와 요청자 간의 채팅방 찾기
-                                  try {
-                                    final chatRoom = chatRooms.firstWhere(
-                                      (room) => room.userId == request.userId,
-                                    );
-                                    
-                                    if (mounted) {
+                          Row(
+                            children: [
+                              Expanded(
+                                child: OutlinedButton.icon(
+                                  onPressed: () => _deleteRequest(request.id),
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: Colors.red,
+                                  ),
+                                  icon: const Icon(Icons.close),
+                                  label: const Text('매칭 끊기'),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: ElevatedButton.icon(
+                                  onPressed: () async {
+                                    if (request.chatRoomId != null) {
                                       Navigator.push(
                                         context,
                                         MaterialPageRoute(
                                           builder: (context) => ChatRoomScreen(
-                                            roomId: chatRoom.id,
+                                            roomId: request.chatRoomId!,
                                           ),
                                         ),
                                       );
+                                    } else {
+                                      // 채팅방 ID가 없는 경우 채팅방 목록에서 찾기
+                                      print('[GuideMatchingScreen] No chat room ID, trying to find from chat rooms');
+                                      await context.read<MatchingProvider>().loadChatRooms();
+                                      final chatRooms = context.read<MatchingProvider>().chatRooms;
+                                      
+                                      // 현재 사용자(가이드)와 요청자 간의 채팅방 찾기
+                                      try {
+                                        final chatRoom = chatRooms.firstWhere(
+                                          (room) => room.userId == request.userId,
+                                        );
+                                        
+                                        if (mounted) {
+                                          Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder: (context) => ChatRoomScreen(
+                                                roomId: chatRoom.id,
+                                              ),
+                                            ),
+                                          );
+                                        }
+                                      } catch (e) {
+                                        print('[GuideMatchingScreen] Chat room not found: $e');
+                                        if (mounted) {
+                                          ScaffoldMessenger.of(context).showSnackBar(
+                                            const SnackBar(
+                                              content: Text('채팅방을 찾을 수 없습니다. 페이지를 새로고침해주세요.'),
+                                              backgroundColor: Colors.red,
+                                            ),
+                                          );
+                                          // 페이지 새로고침
+                                          await _loadMatchingRequests();
+                                        }
+                                      }
                                     }
-                                  } catch (e) {
-                                    print('[GuideMatchingScreen] Chat room not found: $e');
-                                    if (mounted) {
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(
-                                          content: Text('채팅방을 찾을 수 없습니다. 페이지를 새로고침해주세요.'),
-                                          backgroundColor: Colors.red,
-                                        ),
-                                      );
-                                      // 페이지 새로고침
-                                      await _loadMatchingRequests();
-                                    }
-                                  }
-                                }
-                              },
-                              icon: const Icon(Icons.chat),
-                              label: const Text('채팅하기'),
-                            ),
+                                  },
+                                  icon: const Icon(Icons.chat),
+                                  label: const Text('채팅하기'),
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ],
@@ -326,6 +340,66 @@ class _GuideMatchingScreenState extends State<GuideMatchingScreen> {
         );
       }
     } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('오류가 발생했습니다: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+  }
+  
+  Future<void> _deleteRequest(String requestId) async {
+    // 삭제 확인 다이얼로그
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('매칭 끊기'),
+        content: const Text('정말로 매칭을 종료하시겠습니까?\n채팅 내용이 모두 삭제됩니다.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('취소'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: const Text('매칭 끊기'),
+          ),
+        ],
+      ),
+    );
+    
+    if (confirmed != true || !mounted) return;
+    
+    try {
+      print('[GuideMatchingScreen] Deleting matching request: $requestId');
+      
+      final success = await context.read<MatchingProvider>().deleteMatchingRequest(requestId);
+      
+      if (mounted) {
+        if (success) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('매칭이 종료되었습니다.'),
+              backgroundColor: Colors.orange,
+            ),
+          );
+          // 매칭 요청 목록 새로고침
+          await _loadMatchingRequests();
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('매칭 종료에 실패했습니다.'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      print('[GuideMatchingScreen] Error deleting matching request: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(

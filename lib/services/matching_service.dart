@@ -94,7 +94,7 @@ class MatchingService {
     MatchingStatus? status,
     bool asGuide = false,
   }) async {
-    final token = await _authService.getAccessToken();
+    var token = await _authService.getAccessToken();
     if (token == null) throw Exception('Not authenticated');
 
     String url = '$baseUrl/requests?as_guide=$asGuide';
@@ -104,12 +104,28 @@ class MatchingService {
 
     print('[MatchingService] Getting matching requests: $url');
 
-    final response = await http.get(
+    var response = await http.get(
       Uri.parse(url),
       headers: {
         'Authorization': 'Bearer $token',
       },
     );
+
+    // 401 에러 시 토큰 갱신 후 재시도
+    if (response.statusCode == 401) {
+      print('[MatchingService] Token expired, refreshing...');
+      if (await _authService.refreshAccessToken()) {
+        token = await _authService.getAccessToken();
+        if (token != null) {
+          response = await http.get(
+            Uri.parse(url),
+            headers: {
+              'Authorization': 'Bearer $token',
+            },
+          );
+        }
+      }
+    }
 
     print('[MatchingService] Matching requests response: ${response.statusCode}');
     print('[MatchingService] Response body: ${response.body}');
@@ -129,12 +145,12 @@ class MatchingService {
     String requestId,
     MatchingStatus status,
   ) async {
-    final token = await _authService.getAccessToken();
+    var token = await _authService.getAccessToken();
     if (token == null) throw Exception('Not authenticated');
 
     print('[MatchingService] Updating matching request $requestId to ${status.toString().split('.').last}');
 
-    final response = await http.patch(
+    var response = await http.patch(
       Uri.parse('$baseUrl/requests/$requestId'),
       headers: {
         'Content-Type': 'application/json',
@@ -144,6 +160,26 @@ class MatchingService {
         'status': status.toString().split('.').last,
       }),
     );
+
+    // 401 에러 시 토큰 갱신 후 재시도
+    if (response.statusCode == 401) {
+      print('[MatchingService] Token expired, refreshing...');
+      if (await _authService.refreshAccessToken()) {
+        token = await _authService.getAccessToken();
+        if (token != null) {
+          response = await http.patch(
+            Uri.parse('$baseUrl/requests/$requestId'),
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer $token',
+            },
+            body: jsonEncode({
+              'status': status.toString().split('.').last,
+            }),
+          );
+        }
+      }
+    }
 
     print('[MatchingService] Update response: ${response.statusCode} - ${response.body}');
 
@@ -156,15 +192,31 @@ class MatchingService {
 
   // 채팅방 목록 조회
   static Future<List<ChatRoom>> getChatRooms() async {
-    final token = await _authService.getAccessToken();
+    var token = await _authService.getAccessToken();
     if (token == null) throw Exception('Not authenticated');
 
-    final response = await http.get(
+    var response = await http.get(
       Uri.parse('$baseUrl/chat-rooms'),
       headers: {
         'Authorization': 'Bearer $token',
       },
     );
+
+    // 401 에러 시 토큰 갱신 후 재시도
+    if (response.statusCode == 401) {
+      print('[MatchingService] Token expired, refreshing...');
+      if (await _authService.refreshAccessToken()) {
+        token = await _authService.getAccessToken();
+        if (token != null) {
+          response = await http.get(
+            Uri.parse('$baseUrl/chat-rooms'),
+            headers: {
+              'Authorization': 'Bearer $token',
+            },
+          );
+        }
+      }
+    }
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
@@ -178,15 +230,31 @@ class MatchingService {
 
   // 채팅방 정보 조회
   static Future<ChatRoom> getChatRoom(String roomId) async {
-    final token = await _authService.getAccessToken();
+    var token = await _authService.getAccessToken();
     if (token == null) throw Exception('Not authenticated');
 
-    final response = await http.get(
+    var response = await http.get(
       Uri.parse('$baseUrl/chat-rooms/$roomId'),
       headers: {
         'Authorization': 'Bearer $token',
       },
     );
+
+    // 401 에러 시 토큰 갱신 후 재시도
+    if (response.statusCode == 401) {
+      print('[MatchingService] Token expired, refreshing...');
+      if (await _authService.refreshAccessToken()) {
+        token = await _authService.getAccessToken();
+        if (token != null) {
+          response = await http.get(
+            Uri.parse('$baseUrl/chat-rooms/$roomId'),
+            headers: {
+              'Authorization': 'Bearer $token',
+            },
+          );
+        }
+      }
+    }
 
     if (response.statusCode == 200) {
       return ChatRoom.fromJson(jsonDecode(response.body));
@@ -201,15 +269,31 @@ class MatchingService {
     int limit = 50,
     int offset = 0,
   }) async {
-    final token = await _authService.getAccessToken();
+    var token = await _authService.getAccessToken();
     if (token == null) throw Exception('Not authenticated');
 
-    final response = await http.get(
+    var response = await http.get(
       Uri.parse('$baseUrl/chat-rooms/$roomId/messages?limit=$limit&offset=$offset'),
       headers: {
         'Authorization': 'Bearer $token',
       },
     );
+
+    // 401 에러 시 토큰 갱신 후 재시도
+    if (response.statusCode == 401) {
+      print('[MatchingService] Token expired, refreshing...');
+      if (await _authService.refreshAccessToken()) {
+        token = await _authService.getAccessToken();
+        if (token != null) {
+          response = await http.get(
+            Uri.parse('$baseUrl/chat-rooms/$roomId/messages?limit=$limit&offset=$offset'),
+            headers: {
+              'Authorization': 'Bearer $token',
+            },
+          );
+        }
+      }
+    }
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
@@ -246,18 +330,34 @@ class MatchingService {
 
   // 매칭 요청 삭제 (매칭 끊기)
   static Future<bool> deleteMatchingRequest(String requestId) async {
-    final token = await _authService.getAccessToken();
+    var token = await _authService.getAccessToken();
     if (token == null) throw Exception('Not authenticated');
 
     print('[MatchingService] Deleting matching request: $requestId');
     print('[MatchingService] URL: $baseUrl/requests/$requestId');
     
-    final response = await http.delete(
+    var response = await http.delete(
       Uri.parse('$baseUrl/requests/$requestId'),
       headers: {
         'Authorization': 'Bearer $token',
       },
     );
+    
+    // 401 에러 시 토큰 갱신 후 재시도
+    if (response.statusCode == 401) {
+      print('[MatchingService] Token expired, refreshing...');
+      if (await _authService.refreshAccessToken()) {
+        token = await _authService.getAccessToken();
+        if (token != null) {
+          response = await http.delete(
+            Uri.parse('$baseUrl/requests/$requestId'),
+            headers: {
+              'Authorization': 'Bearer $token',
+            },
+          );
+        }
+      }
+    }
     
     print('[MatchingService] Delete response status: ${response.statusCode}');
     print('[MatchingService] Delete response body: ${response.body}');
@@ -268,16 +368,32 @@ class MatchingService {
   // 가이드인지 확인
   static Future<Guide?> checkIfGuide(String userId) async {
     try {
-      final token = await _authService.getAccessToken();
+      var token = await _authService.getAccessToken();
       if (token == null) return null;
 
       // 사용자의 가이드 정보 직접 조회
-      final response = await http.get(
+      var response = await http.get(
         Uri.parse('${ApiConstants.baseUrl}/users/$userId/guide'),
         headers: {
           'Authorization': 'Bearer $token',
         },
       );
+
+      // 401 에러 시 토큰 갱신 후 재시도
+      if (response.statusCode == 401) {
+        print('[MatchingService] Token expired, refreshing...');
+        if (await _authService.refreshAccessToken()) {
+          token = await _authService.getAccessToken();
+          if (token != null) {
+            response = await http.get(
+              Uri.parse('${ApiConstants.baseUrl}/users/$userId/guide'),
+              headers: {
+                'Authorization': 'Bearer $token',
+              },
+            );
+          }
+        }
+      }
 
       print('[MatchingService] Get user guide response: ${response.statusCode}');
 
