@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
+import 'package:share_plus/share_plus.dart';
 import '../providers/story_provider.dart';
+import '../providers/auth_provider.dart';
 import '../models/story.dart';
 import '../utils/network_image_helper.dart';
 import 'story_detail_screen.dart';
@@ -407,6 +409,9 @@ class _RegionStoriesScreenState extends State<RegionStoriesScreen> {
   }
   
   void _showMoreOptions(Story story) {
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    final isMyStory = authProvider.user?.id == story.userId;
+    
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
@@ -429,23 +434,37 @@ class _RegionStoriesScreenState extends State<RegionStoriesScreen> {
                 ),
               ),
               ListTile(
-                leading: Icon(Icons.playlist_add),
-                title: Text('나중에 볼 동영상에 저장'),
-                onTap: () {
+                leading: Icon(
+                  story.isBookmarked ? Icons.bookmark : Icons.bookmark_border,
+                  color: story.isBookmarked ? Theme.of(context).primaryColor : null,
+                ),
+                title: Text(story.isBookmarked ? '저장 취소' : '저장하기'),
+                onTap: () async {
                   Navigator.pop(context);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('나중에 볼 동영상에 추가되었습니다')),
-                  );
-                },
-              ),
-              ListTile(
-                leading: Icon(Icons.download_outlined),
-                title: Text('오프라인 저장'),
-                onTap: () {
-                  Navigator.pop(context);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('다운로드를 시작합니다')),
-                  );
+                  
+                  // 북마크 토글
+                  final storyProvider = Provider.of<StoryProvider>(context, listen: false);
+                  final success = await storyProvider.toggleBookmark(story.id);
+                  
+                  if (success) {
+                    // 로컬 스토리 리스트 업데이트
+                    final index = _stories.indexWhere((s) => s.id == story.id);
+                    if (index != -1) {
+                      setState(() {
+                        _stories[index] = _stories[index].copyWith(
+                          isBookmarked: !_stories[index].isBookmarked,
+                        );
+                      });
+                    }
+                    
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          story.isBookmarked ? '저장이 취소되었습니다' : '저장되었습니다'
+                        ),
+                      ),
+                    );
+                  }
                 },
               ),
               ListTile(
@@ -453,31 +472,139 @@ class _RegionStoriesScreenState extends State<RegionStoriesScreen> {
                 title: Text('공유'),
                 onTap: () {
                   Navigator.pop(context);
-                  // TODO: 공유 기능 구현
-                },
-              ),
-              ListTile(
-                leading: Icon(Icons.not_interested),
-                title: Text('관심 없음'),
-                onTap: () {
-                  Navigator.pop(context);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('피드백이 반영되었습니다')),
+                  // 공유 기능 사용
+                  Share.share(
+                    '${story.title}\n\n${story.content ?? ""}\n\nStory Book에서 더 많은 이야기를 만나보세요!',
+                    subject: story.title,
                   );
                 },
               ),
-              ListTile(
-                leading: Icon(Icons.flag_outlined),
-                title: Text('신고'),
-                onTap: () {
-                  Navigator.pop(context);
-                  // TODO: 신고 기능 구현
-                },
-              ),
+              
+              // 본인 스토리인 경우 삭제, 아닌 경우 신고
+              if (isMyStory)
+                ListTile(
+                  leading: Icon(Icons.delete_outline, color: Colors.red),
+                  title: Text('삭제하기', style: TextStyle(color: Colors.red)),
+                  onTap: () {
+                    Navigator.pop(context);
+                    _deleteStory(story);
+                  },
+                )
+              else
+                ListTile(
+                  leading: Icon(Icons.flag_outlined),
+                  title: Text('신고'),
+                  onTap: () {
+                    Navigator.pop(context);
+                    _reportStory(story);
+                  },
+                ),
+              
               SizedBox(height: 8),
             ],
           ),
         ),
+      ),
+    );
+  }
+  
+  void _reportStory(Story story) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('신고하기'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('이 스토리를 신고하시겠습니까?'),
+            const SizedBox(height: 16),
+            const Text(
+              '신고 사유를 선택해주세요:',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            ...[
+              '부적절한 콘텐츠',
+              '저작권 침해',
+              '허위 정보',
+              '스팸/광고',
+              '기타',
+            ].map((reason) => RadioListTile<String>(
+              title: Text(reason),
+              value: reason,
+              groupValue: null,
+              onChanged: (value) {
+                Navigator.pop(context);
+                _submitReport(story, value!);
+              },
+            )),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('취소'),
+          ),
+        ],
+      ),
+    );
+  }
+  
+  void _submitReport(Story story, String reason) async {
+    final storyProvider = Provider.of<StoryProvider>(context, listen: false);
+    final success = await storyProvider.reportStory(story.id, reason);
+    
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(success ? '신고가 접수되었습니다.' : '신고 접수에 실패했습니다.'),
+        ),
+      );
+    }
+  }
+  
+  void _deleteStory(Story story) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('스토리 삭제'),
+        content: const Text('이 스토리를 삭제하시겠습니까?\n삭제된 스토리는 복구할 수 없습니다.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('취소'),
+          ),
+          TextButton(
+            onPressed: () async {
+              Navigator.pop(context);
+              
+              // 서버에 삭제 요청
+              final storyProvider = Provider.of<StoryProvider>(context, listen: false);
+              final success = await storyProvider.deleteStory(story.id);
+              
+              if (mounted) {
+                if (success) {
+                  // 로컬 리스트에서 제거
+                  setState(() {
+                    _stories.removeWhere((s) => s.id == story.id);
+                  });
+                  
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('스토리가 삭제되었습니다.')),
+                  );
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('스토리 삭제에 실패했습니다.')),
+                  );
+                }
+              }
+            },
+            style: TextButton.styleFrom(
+              foregroundColor: Colors.red,
+            ),
+            child: const Text('삭제'),
+          ),
+        ],
       ),
     );
   }
