@@ -8,6 +8,7 @@ import 'region_selection_screen.dart';
 import 'story_detail_screen.dart';
 import 'regional_stories_screen.dart';
 import 'region_stories_screen.dart';
+import 'all_stories_screen.dart';
 import '../data/region_data.dart';
 import 'package:video_player/video_player.dart';
 import 'dart:math' as math;
@@ -58,25 +59,45 @@ class StoryScreenState extends State<StoryScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    // 정렬 토글
-                    SegmentedButton<SortOrder>(
-                      segments: const [
-                        ButtonSegment(
-                          value: SortOrder.latest,
-                          label: Text('최신순'),
+                    // 정렬 토글 및 상세보기 버튼
+                    Row(
+                      children: [
+                        SegmentedButton<SortOrder>(
+                          segments: const [
+                            ButtonSegment(
+                              value: SortOrder.latest,
+                              label: Text('최신순'),
+                            ),
+                            ButtonSegment(
+                              value: SortOrder.popular,
+                              label: Text('인기순'),
+                            ),
+                          ],
+                          selected: {_sortOrder},
+                          onSelectionChanged: (Set<SortOrder> selection) {
+                            setState(() {
+                              _sortOrder = selection.first;
+                            });
+                            context.read<StoryProvider>().setSortOrder(_sortOrder);
+                          },
                         ),
-                        ButtonSegment(
-                          value: SortOrder.popular,
-                          label: Text('인기순'),
+                        const SizedBox(width: 8),
+                        // 상세보기 버튼
+                        IconButton(
+                          icon: const Icon(Icons.grid_view),
+                          tooltip: '상세보기',
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => AllStoriesScreen(
+                                  sortOrder: _sortOrder,
+                                ),
+                              ),
+                            );
+                          },
                         ),
                       ],
-                      selected: {_sortOrder},
-                      onSelectionChanged: (Set<SortOrder> selection) {
-                        setState(() {
-                          _sortOrder = selection.first;
-                        });
-                        context.read<StoryProvider>().setSortOrder(_sortOrder);
-                      },
                     ),
                   ],
                 ),
@@ -121,7 +142,7 @@ class StoryScreenState extends State<StoryScreen> {
                     return ListView.builder(
                       scrollDirection: Axis.horizontal,
                       padding: const EdgeInsets.all(16),
-                      itemCount: storyProvider.stories.length,
+                      itemCount: math.min(storyProvider.stories.length, 10), // 최대 10개로 제한
                       itemBuilder: (context, index) {
                         final story = storyProvider.stories[index];
                         
