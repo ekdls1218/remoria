@@ -14,6 +14,7 @@ class AuthService {
   /// 카카오 로그인
   Future<User?> loginWithKakao() async {
     try {
+      debugPrint('=== 카카오 로그인 시작 ===');
       // 카카오톡 설치 여부 확인
       if (await kakao.isKakaoTalkInstalled()) {
         try {
@@ -36,11 +37,17 @@ class AuthService {
       }
 
       // 서버에 카카오 토큰 전송하여 JWT 토큰 받기
+      debugPrint('카카오 로그인 시도 - URL: ${ApiConstants.baseUrl}${ApiConstants.kakaoLogin}');
+      debugPrint('카카오 액세스 토큰: ${token.accessToken}');
+      
       final response = await http.post(
         Uri.parse('${ApiConstants.baseUrl}${ApiConstants.kakaoLogin}'),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({'access_token': token.accessToken}),
       );
+      
+      debugPrint('서버 응답 상태: ${response.statusCode}');
+      debugPrint('서버 응답 본문: ${response.body}');
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);

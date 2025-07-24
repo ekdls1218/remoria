@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:http/http.dart' as http;
 import '../providers/auth_provider.dart';
+import '../constants/api_constants.dart';
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
@@ -62,6 +64,17 @@ class LoginScreen extends StatelessWidget {
                       
                       return ElevatedButton(
                         onPressed: () async {
+                        // 서버 연결 테스트
+                        try {
+                        debugPrint('서버 연결 테스트 중...');
+                          final response = await http.get(
+                          Uri.parse('${ApiConstants.baseUrl.replaceAll('/api/v1', '')}/health'),
+                        );
+                        debugPrint('서버 상태: ${response.statusCode}');
+                        } catch (e) {
+                        debugPrint('서버 연결 실패: $e');
+                        }
+                        
                           final success = await authProvider.loginWithKakao();
                           if (success && context.mounted) {
                             Navigator.pushReplacementNamed(context, '/home');

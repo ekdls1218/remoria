@@ -17,8 +17,13 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
+      debugPrint('AuthProvider: 카카오 로그인 시작');
       _user = await _authService.loginWithKakao();
+      debugPrint('AuthProvider: 로그인 결과 - 사용자: $_user');
       return _user != null;
+    } catch (e) {
+      debugPrint('AuthProvider: 로그인 에러 - $e');
+      return false;
     } finally {
       _isLoading = false;
       notifyListeners();
