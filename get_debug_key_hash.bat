@@ -1,0 +1,6 @@
+@echo off
+echo Getting debug key hash...
+keytool -exportcert -alias androiddebugkey -keystore "%USERPROFILE%\.android\debug.keystore" -storepass android -keypass android | openssl sha -binary | openssl base64
+echo.
+echo Press any key to exit...
+pause > nul

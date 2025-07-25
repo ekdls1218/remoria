@@ -1,11 +1,11 @@
 class ApiConstants {
   // FastAPI 서버 URL
-  static const String baseUrl = 'http://10.95.127.120:8005/api/v1'; // Android 에뮬레이터
+  static const String baseUrl = 'http://192.168.0.27:8005/api/v1'; // Android 에뮬레이터
   // static const String baseUrl = 'http://localhost:8000/api/v1'; // iOS 시뮬레이터
   // static const String baseUrl = 'https://your-domain.com/api/v1'; // 프로덕션
   
   // WebSocket URL
-  static const String wsUrl = 'ws://10.95.127.120:8005/api/v1'; // Android 에뮬레이터
+  static const String wsUrl = 'ws://192.168.0.27:8005/api/v1'; // Android 에뮬레이터
   // static const String wsUrl = 'http://localhost:8000/api/v1'; // iOS 시뮬레이터
   // static const String wsUrl = 'https://your-domain.com/api/v1'; // 프로덕션
   

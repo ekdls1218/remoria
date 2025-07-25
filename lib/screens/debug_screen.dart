@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import '../utils/kakao_hash_key.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import '../constants/api_constants.dart';
@@ -14,12 +16,27 @@ class _DebugScreenState extends State<DebugScreen> {
   String _healthStatus = 'Checking...';
   String _mediaTest = 'Not tested';
   String _storiesTest = 'Not tested';
+  String _kakaoHashKey = 'Loading...';
   final String _baseUrl = ApiConstants.baseUrl.replaceFirst('/api/v1', '');
 
   @override
   void initState() {
     super.initState();
     _runTests();
+    _getKakaoHashKey();
+  }
+  
+  Future<void> _getKakaoHashKey() async {
+    try {
+      final hashKey = await KakaoHashKey.getHashKey();
+      setState(() {
+        _kakaoHashKey = hashKey ?? 'Failed to get hash key';
+      });
+    } catch (e) {
+      setState(() {
+        _kakaoHashKey = 'Error: $e';
+      });
+    }
   }
 
   Future<void> _runTests() async {
@@ -157,6 +174,54 @@ Stories in response: ${data['stories']?.length ?? 0}
                     const SizedBox(height: 8),
                     Text('Base URL: $_baseUrl'),
                     Text('API URL: ${ApiConstants.baseUrl}'),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Card(
+              color: Colors.yellow[50],
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Kakao Hash Key',
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      _kakaoHashKey,
+                      style: const TextStyle(
+                        fontFamily: 'monospace',
+                        fontSize: 14,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        ElevatedButton(
+                          onPressed: _getKakaoHashKey,
+                          child: const Text('Refresh'),
+                        ),
+                        const SizedBox(width: 8),
+                        ElevatedButton(
+                          onPressed: () {
+                            Clipboard.setData(ClipboardData(text: _kakaoHashKey));
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Hash key copied to clipboard')),
+                            );
+                          },
+                          child: const Text('Copy'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      '이 해시 키를 카카오 개발자 콘솔에 등록해주세요.',
+                      style: TextStyle(color: Colors.red),
+                    ),
                   ],
                 ),
               ),
