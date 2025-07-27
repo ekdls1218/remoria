@@ -6,11 +6,8 @@ import '../models/story.dart';
 import '../utils/network_image_helper.dart';
 import 'region_selection_screen.dart';
 import 'story_detail_screen.dart';
-import 'regional_stories_screen.dart';
 import 'region_stories_screen.dart';
 import 'all_stories_screen.dart';
-import '../data/region_data.dart';
-import 'package:video_player/video_player.dart';
 import 'dart:math' as math;
 
 class StoryScreen extends StatefulWidget {

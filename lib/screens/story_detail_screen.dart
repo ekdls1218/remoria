@@ -9,9 +9,7 @@ import '../providers/story_provider.dart';
 import '../providers/auth_provider.dart';
 import '../providers/matching_provider.dart';
 import '../models/matching.dart';
-import '../services/matching_service.dart';
 import 'comments_screen.dart';
-import 'chat_room_screen.dart';
 
 class StoryDetailScreen extends StatefulWidget {
   final List<Story> stories;
@@ -78,8 +76,8 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
     if (!_videoControllers.containsKey(index)) {
       debugPrint('Loading video from URL: ${story.mediaUrl}');
       
-      final controller = VideoPlayerController.network(
-        story.mediaUrl,
+      final controller = VideoPlayerController.networkUrl(
+        Uri.parse(story.mediaUrl),
         httpHeaders: {
           'Connection': 'keep-alive',
         },

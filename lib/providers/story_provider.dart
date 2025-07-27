@@ -102,7 +102,7 @@ class StoryProvider extends ChangeNotifier {
       };
       
       // 지역이 선택되면 해당 시 이름으로 필터링
-      if (region != null && region.name != null) {
+      if (region != null) {
         queryParams['city'] = region.name;
       }
 

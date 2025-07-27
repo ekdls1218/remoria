@@ -1,11 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:share_plus/share_plus.dart';
 import '../providers/story_provider.dart';
-import '../providers/auth_provider.dart';
 import '../models/story.dart';
-import '../utils/network_image_helper.dart';
-import '../screens/story_detail_screen.dart';
 import 'story_list_item.dart';
 
 enum StoryListType {
