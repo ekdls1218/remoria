@@ -33,10 +33,10 @@ class StoryScreenState extends State<StoryScreen> {
   }
   
   void loadStories() {
-    // 전체 스토리 로드 (지역 필터 없이)
+    // 전체 스토리 로드 (지역 필터 없이, 10개씩)
     final storyProvider = context.read<StoryProvider>();
     storyProvider.setSelectedRegion(null); // 지역 필터 초기화
-    storyProvider.loadStories();
+    storyProvider.loadStories(limit: 10);
     context.read<RegionProvider>().loadRegions();
   }
   

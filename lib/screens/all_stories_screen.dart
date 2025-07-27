@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/story.dart';  // SortOrder import 추가
-import 'common/story_list_view.dart';
+import '../widgets/story_list_view.dart';
 
 class AllStoriesScreen extends StatelessWidget {
   final SortOrder sortOrder;

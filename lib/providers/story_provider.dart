@@ -25,7 +25,7 @@ class StoryProvider extends ChangeNotifier {
   bool get hasMore => _hasMore;
 
   /// 스토리 목록 로드
-  Future<void> loadStories({bool refresh = true}) async {
+  Future<void> loadStories({bool refresh = true, int limit = 20}) async {
     if (_isLoading) return;
 
     if (refresh) {
@@ -45,7 +45,7 @@ class StoryProvider extends ChangeNotifier {
 
       final queryParams = {
         'page': _currentPage.toString(),
-        'limit': '20',
+        'limit': limit.toString(),
         'sort': _sortOrder.name,
         if (_selectedRegionId != null) 'region_id': _selectedRegionId!,
       };
@@ -72,7 +72,7 @@ class StoryProvider extends ChangeNotifier {
           _stories.addAll(newStories);
         }
 
-        _hasMore = newStories.length >= 20;
+        _hasMore = newStories.length >= limit;
         _currentPage++;
       }
     } catch (error) {
@@ -132,21 +132,21 @@ class StoryProvider extends ChangeNotifier {
   }
 
   /// 추가 스토리 로드
-  Future<void> loadMoreStories() async {
+  Future<void> loadMoreStories({int limit = 20}) async {
     if (!_hasMore || _isLoading) return;
-    await loadStories(refresh: false);
+    await loadStories(refresh: false, limit: limit);
   }
 
   /// 지역 설정
   void setSelectedRegion(String? regionId) {
     _selectedRegionId = regionId;
-    loadStories();
+    loadStories(limit: 10);
   }
 
   /// 정렬 순서 설정
   void setSortOrder(SortOrder order) {
     _sortOrder = order;
-    loadStories();
+    loadStories(limit: 10);
   }
 
   /// 좋아요 토글

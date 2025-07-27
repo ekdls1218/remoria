@@ -15,6 +15,8 @@ import 'screens/my_stories_screen.dart';
 import 'screens/region_stories_screen.dart';
 import 'screens/comments_screen.dart';
 
+import 'screens/kakao_test_screen.dart';
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   

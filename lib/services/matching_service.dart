@@ -84,8 +84,19 @@ class MatchingService {
 
     if (response.statusCode == 200) {
       return jsonDecode(response.body);
+    } else if (response.statusCode == 400) {
+      // 400 에러는 비즈니스 로직 오류 (중복 신청 등)
+      final errorData = jsonDecode(response.body);
+      final detail = errorData['detail'] ?? 'Failed to create matching request';
+      
+      // 중복 매칭 신청 체크
+      if (detail.toString().toLowerCase().contains('already has an active matching request')) {
+        throw Exception('이미 이 가이드에게 매칭을 신청했습니다.');
+      }
+      
+      throw Exception(detail);
     } else {
-      throw Exception('Failed to create matching request: ${response.body}');
+      throw Exception('매칭 요청에 실패했습니다. 다시 시도해주세요.');
     }
   }
 

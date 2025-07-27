@@ -99,10 +99,13 @@ class _GuideStoryCreateScreenState extends State<GuideStoryCreateScreen> {
 
     try {
       // 파일 업로드
+      debugPrint('스토리 생성 시작: 파일 업로드');
       final uploadResult = await _storyService.uploadMedia(_selectedFile!);
       if (uploadResult == null) {
         throw Exception('파일 업로드 실패');
       }
+      
+      debugPrint('파일 업로드 성공: $uploadResult');
 
       // 스토리 생성
       final success = await _storyService.createStory(
@@ -134,10 +137,19 @@ class _GuideStoryCreateScreenState extends State<GuideStoryCreateScreen> {
         }
       }
     } catch (e) {
+      debugPrint('스토리 생성 오류: $e');
       if (mounted) {
+        // 사용자 친화적인 오류 메시지
+        String errorMessage = e.toString();
+        if (errorMessage.contains('401') || errorMessage.contains('authentication')) {
+          errorMessage = '로그인이 만료되었습니다. 다시 로그인해주세요.';
+        } else if (errorMessage.contains('파일 업로드')) {
+          errorMessage = '파일 업로드에 실패했습니다. 다시 시도해주세요.';
+        }
+        
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('스토리 생성 실패: $e'),
+            content: Text(errorMessage),
             backgroundColor: Colors.red,
           ),
         );

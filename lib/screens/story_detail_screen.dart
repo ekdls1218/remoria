@@ -596,11 +596,41 @@ class _StoryViewState extends State<_StoryView> {
       // 로딩 다이얼로그 닫기
       if (mounted) Navigator.pop(context);
       
-      // 오류 메시지
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('매칭 요청에 실패했습니다: $e')),
-        );
+      // 오류 메시지 처리
+      String errorMessage = e.toString();
+      
+      // "Exception: " 텍스트 제거
+      if (errorMessage.startsWith('Exception: ')) {
+        errorMessage = errorMessage.replaceFirst('Exception: ', '');
+      }
+      
+      // 중복 매칭 신청인 경우 특별한 아이콘과 함께 표시
+      if (errorMessage.contains('이미') && errorMessage.contains('매칭')) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Row(
+                children: [
+                  const Icon(Icons.info_outline, color: Colors.white),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(errorMessage)),
+                ],
+              ),
+              backgroundColor: Colors.orange,
+              duration: const Duration(seconds: 4),
+            ),
+          );
+        }
+      } else {
+        // 기타 오류
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(errorMessage),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
       }
     }
   }

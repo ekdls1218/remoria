@@ -57,9 +57,20 @@ class AuthProvider extends ChangeNotifier {
 
     try {
       _user = await _authService.getUserProfile();
+      if (_user == null) {
+        // 토큰이 없거나 만료된 경우
+        debugPrint('AuthProvider: 자동 로그인 실패');
+      }
     } finally {
       _isLoading = false;
       notifyListeners();
     }
+  }
+  
+  /// 인증 오류 처리
+  void handleAuthError() {
+    debugPrint('AuthProvider: 인증 오류 발생 - 로그아웃 처리');
+    _user = null;
+    notifyListeners();
   }
 }

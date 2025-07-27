@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'common/story_list_view.dart';
+import '../widgets/story_list_view.dart';
 
 class RegionStoriesScreen extends StatelessWidget {
   final String regionCategory;

@@ -14,11 +14,23 @@ class StoryService {
   /// 미디어 파일 업로드
   Future<Map<String, dynamic>?> uploadMedia(File file) async {
     try {
-      final token = await _authService.getAccessToken();
-      if (token == null) return null;
+      // 가이드 상태 확인
+      final userProfile = await _authService.getUserProfile();
+      if (userProfile != null) {
+        debugPrint('파일 업로드 - 현재 사용자: ${userProfile.nickname} (${userProfile.id})');
+      }
+      
+      var token = await _authService.getAccessToken();
+      if (token == null) {
+        debugPrint('파일 업로드 실패: 토큰 없음');
+        return null;
+      }
 
       final uri = Uri.parse('${ApiConstants.baseUrl}/stories/upload/');
-      final request = http.MultipartRequest('POST', uri);
+      debugPrint('파일 업로드 - 토큰 확인: ${token.substring(0, 20)}...');
+      debugPrint('파일 업로드 - URL: ${uri.toString()}');
+      
+      var request = http.MultipartRequest('POST', uri);
       
       request.headers['Authorization'] = 'Bearer $token';
       
@@ -65,10 +77,40 @@ class StoryService {
         ),
       );
       
-      final response = await request.send();
+      var response = await request.send();
       final responseData = await response.stream.bytesToString();
       
-      if (response.statusCode == 200) {
+      // 401 에러 시 토큰 갱신 후 재시도
+      if (response.statusCode == 401) {
+        debugPrint('파일 업로드 실패: 401 - 토큰 갱신 시도');
+        
+        if (await _authService.refreshAccessToken()) {
+          token = await _authService.getAccessToken();
+          if (token != null) {
+            // 새 요청 생성
+            request = http.MultipartRequest('POST', uri);
+            request.headers['Authorization'] = 'Bearer $token';
+            
+            request.files.add(
+              await http.MultipartFile.fromPath(
+                'file',
+                file.path,
+                contentType: http_parser.MediaType.parse(mimeType),
+              ),
+            );
+            
+            response = await request.send();
+            final newResponseData = await response.stream.bytesToString();
+            
+            if (response.statusCode == 200) {
+              return jsonDecode(newResponseData);
+            } else {
+              debugPrint('파일 업로드 재시도 실패: ${response.statusCode}');
+              debugPrint('응답: $newResponseData');
+            }
+          }
+        }
+      } else if (response.statusCode == 200) {
         return jsonDecode(responseData);
       } else {
         debugPrint('파일 업로드 실패: ${response.statusCode}');
