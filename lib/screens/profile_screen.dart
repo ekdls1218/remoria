@@ -52,34 +52,60 @@ class _ProfileScreenState extends State<ProfileScreen> {
       appBar: AppBar(
         title: const Text('마이페이지'),
         centerTitle: true,
+        backgroundColor: const Color(0xFFEDE8D0),
+        elevation: 0,
         actions: [
           IconButton(
-            icon: const Icon(Icons.settings),
+            icon: const Icon(Icons.settings, color: Colors.black54),
             onPressed: () {
               // TODO: 설정 화면으로 이동
             },
           ),
         ],
       ),
+      backgroundColor: const Color(0xFFFAF9F6),
       body: SingleChildScrollView(
         child: Column(
           children: [
             // 프로필 정보
             Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.05),
+                    blurRadius: 10,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
               padding: const EdgeInsets.all(24),
               child: Column(
                 children: [
-                  CircleAvatar(
-                    radius: 50,
-                    backgroundImage: user.profileImage != null
-                        ? NetworkImage(user.profileImage!)
-                        : null,
-                    child: user.profileImage == null
-                        ? Text(
-                            user.nickname[0],
-                            style: const TextStyle(fontSize: 32),
-                          )
-                        : null,
+                  Container(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: const Color(0xFFEDE8D0),
+                        width: 3,
+                      ),
+                    ),
+                    child: CircleAvatar(
+                      radius: 50,
+                      backgroundColor: const Color(0xFFF5F0E8),
+                      backgroundImage: user.profileImage != null
+                          ? NetworkImage(user.profileImage!)
+                          : null,
+                      child: user.profileImage == null
+                          ? Text(
+                              user.nickname[0],
+                              style: const TextStyle(
+                                fontSize: 32,
+                                color: Color(0xFF8B7355),
+                              ),
+                            )
+                          : null,
+                    ),
                   ),
                   const SizedBox(height: 16),
                   Text(
@@ -111,8 +137,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                       decoration: BoxDecoration(
                         color: _guideStatus!['is_approved']
-                            ? Colors.green
-                            : Colors.orange,
+                            ? const Color(0xFF8FBC8F)
+                            : const Color(0xFFDEB887),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Row(
@@ -264,10 +290,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     );
                   }
                 },
-                icon: const Icon(Icons.logout),
+                icon: const Icon(Icons.logout, color: Color(0xFF8B7355)),
                 label: const Text('로그아웃'),
                 style: OutlinedButton.styleFrom(
+                  foregroundColor: const Color(0xFF8B7355),
+                  side: const BorderSide(color: Color(0xFFB8B299)),
                   minimumSize: const Size(double.infinity, 48),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
               ),
             ),
@@ -283,22 +314,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
     required String title,
     required List<_MenuTile> items,
   }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
-          child: Text(
-            title,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: Colors.grey[700],
+    return Container(
+      color: Colors.white,
+      margin: const EdgeInsets.only(bottom: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
+            child: Text(
+              title,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF5D4E37),
+              ),
             ),
           ),
-        ),
-        ...items,
-      ],
+          ...items,
+        ],
+      ),
     );
   }
 }
@@ -319,10 +354,22 @@ class _MenuTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      leading: Icon(icon),
-      title: Text(title),
+      leading: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: const Color(0xFFEDE8D0).withOpacity(0.3),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Icon(icon, color: const Color(0xFF8B7355)),
+      ),
+      title: Text(
+        title,
+        style: const TextStyle(
+          fontWeight: FontWeight.w500,
+        ),
+      ),
       subtitle: subtitle != null ? Text(subtitle!) : null,
-      trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+      trailing: const Icon(Icons.arrow_forward_ios, size: 16, color: Color(0xFFB8B299)),
       onTap: onTap,
     );
   }

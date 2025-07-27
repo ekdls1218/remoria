@@ -10,14 +10,15 @@ class LoginScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFFFAF9F6),
       body: Container(
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Theme.of(context).primaryColor.withOpacity(0.8),
-              Theme.of(context).primaryColor,
+              Color(0xFFEDE8D0),
+              Color(0xFFE5DFC7),
             ],
           ),
         ),
@@ -29,10 +30,24 @@ class LoginScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   // 앱 로고 또는 타이틀
-                  const Icon(
-                    Icons.book,
-                    size: 100,
-                    color: Colors.white,
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.9),
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.1),
+                          blurRadius: 20,
+                          offset: const Offset(0, 10),
+                        ),
+                      ],
+                    ),
+                    child: const Icon(
+                      Icons.book,
+                      size: 80,
+                      color: Color(0xFF8B7355),
+                    ),
                   ),
                   const SizedBox(height: 24),
                   const Text(
@@ -40,7 +55,8 @@ class LoginScreen extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 32,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: Color(0xFF5D4E37),
+                      letterSpacing: 1.5,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -48,7 +64,7 @@ class LoginScreen extends StatelessWidget {
                     '당신의 여행 이야기를 공유하세요',
                     style: TextStyle(
                       fontSize: 16,
-                      color: Colors.white70,
+                      color: Color(0xFF7D6F5D),
                     ),
                   ),
                   const SizedBox(height: 48),

@@ -48,12 +48,15 @@ class _HomeScreenState extends State<HomeScreen> {
           style: TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: 24,
+            letterSpacing: 1.2,
           ),
         ),
         centerTitle: true,
+        backgroundColor: const Color(0xFFEDE8D0),
+        elevation: 0,
         actions: [
           IconButton(
-            icon: const Icon(Icons.bug_report),
+            icon: const Icon(Icons.bug_report, color: Colors.black54),
             onPressed: () {
               Navigator.push(
                 context,

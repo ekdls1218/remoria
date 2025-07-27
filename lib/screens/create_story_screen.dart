@@ -37,9 +37,12 @@ class _CreateStoryScreenState extends State<CreateStoryScreen> {
     final authProvider = context.watch<AuthProvider>();
     
     if (_isLoading) {
-      return const Scaffold(
-        body: Center(
-          child: CircularProgressIndicator(),
+      return Scaffold(
+        backgroundColor: const Color(0xFFFAF9F6),
+        body: const Center(
+          child: CircularProgressIndicator(
+            color: Color(0xFFB8B299),
+          ),
         ),
       );
     }

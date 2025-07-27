@@ -44,14 +44,23 @@ class StoryScreenState extends State<StoryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[100],
+      backgroundColor: const Color(0xFFFAF9F6),
       body: SafeArea(
         child: SingleChildScrollView(
           child: Column(
             children: [
               // 상단 헤더
               Container(
-                color: Colors.white,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.05),
+                      blurRadius: 4,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -77,11 +86,19 @@ class StoryScreenState extends State<StoryScreen> {
                             });
                             context.read<StoryProvider>().setSortOrder(_sortOrder);
                           },
+                          style: ButtonStyle(
+                            backgroundColor: MaterialStateProperty.resolveWith((states) {
+                              if (states.contains(MaterialState.selected)) {
+                                return const Color(0xFFEDE8D0);
+                              }
+                              return Colors.transparent;
+                            }),
+                          ),
                         ),
                         const SizedBox(width: 8),
                         // 상세보기 버튼
                         IconButton(
-                          icon: const Icon(Icons.grid_view),
+                          icon: const Icon(Icons.grid_view, color: Color(0xFF8B7355)),
                           tooltip: '상세보기',
                           onPressed: () {
                             Navigator.push(

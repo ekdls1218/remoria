@@ -43,7 +43,39 @@ class MyApp extends StatelessWidget {
         title: 'Story Book',
         debugShowCheckedModeBanner: false, // DEBUG 배너 제거
         theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: const Color(0xFFEDE8D0),
+            brightness: Brightness.light,
+          ),
+          primaryColor: const Color(0xFFEDE8D0),
+          scaffoldBackgroundColor: Colors.grey[50],
+          appBarTheme: const AppBarTheme(
+            backgroundColor: Color(0xFFEDE8D0),
+            foregroundColor: Colors.black87,
+            elevation: 0,
+            centerTitle: true,
+          ),
+          elevatedButtonTheme: ElevatedButtonThemeData(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFEDE8D0),
+              foregroundColor: Colors.black87,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+          ),
+          cardTheme: CardThemeData(
+            elevation: 2,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+          bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+            backgroundColor: Colors.white,
+            selectedItemColor: Color(0xFFB8B299),
+            unselectedItemColor: Colors.grey,
+          ),
           useMaterial3: true,
         ),
         initialRoute: '/',
