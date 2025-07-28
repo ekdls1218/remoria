@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'story_screen.dart';
 import 'create_story_screen.dart';
+import 'storybook_creation_screen.dart';
 import 'profile_screen.dart';
 import 'debug_screen.dart';
 import '../providers/auth_provider.dart';
@@ -25,7 +26,8 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     _screens = [
       StoryScreen(key: _storyScreenKey),
-      const CreateStoryScreen(), 
+      const CreateStoryScreen(),
+      const StorybookCreationScreen(),
       const ProfileScreen(),
     ];
     _checkGuideStatus();
@@ -91,6 +93,11 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: Icon(Icons.add_circle_outline),
             selectedIcon: Icon(Icons.add_circle),
             label: '생성',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.auto_stories_outlined),
+            selectedIcon: Icon(Icons.auto_stories),
+            label: '생성2',
           ),
           NavigationDestination(
             icon: Icon(Icons.person_outline),

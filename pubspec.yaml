@@ -65,6 +65,15 @@ dependencies:
   
   # WebSocket
   web_socket_channel: ^2.4.0
+  
+  # File picker for audio files
+  file_picker: ^10.2.0
+  
+  # HTTP client for multipart requests
+  dio: ^5.4.0
+  
+  # Audio recording (optional, for future implementation)
+  # flutter_sound: ^9.2.13
 
 dev_dependencies:
   flutter_test:
