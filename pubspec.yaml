@@ -74,6 +74,12 @@ dependencies:
   
   # Audio recording (optional, for future implementation)
   # flutter_sound: ^9.2.13
+  
+  # Gallery saver
+  
+  # Permission handler
+  permission_handler: ^11.1.0
+  gallery_saver_plus: ^3.2.8
 
 dev_dependencies:
   flutter_test:

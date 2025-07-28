@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 import 'package:provider/provider.dart';
+import 'package:gallery_saver_plus/gallery_saver.dart';
+import 'package:permission_handler/permission_handler.dart';
 import '../constants/api_constants.dart';
 import '../providers/auth_provider.dart';
 import '../services/story_service.dart';
@@ -81,27 +83,93 @@ class _StorybookPreviewScreenState extends State<StorybookPreviewScreen> {
   }
 
   Future<void> _save() async {
+    if (widget.videoUrl == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('저장할 비디오가 없습니다')),
+      );
+      return;
+    }
+
     setState(() {
       _isSaving = true;
     });
 
     try {
-      // 저장 로직 구현
-      await Future.delayed(const Duration(seconds: 1)); // 시뮬레이션
+      // 권한 확인 및 요청
+      bool hasPermission = false;
       
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('저장되었습니다')),
+      if (Platform.isAndroid) {
+        final deviceInfo = await Permission.phone.status;
+        if (await Permission.storage.isGranted) {
+          hasPermission = true;
+        } else if (await Permission.photos.isGranted) {
+          hasPermission = true;
+        } else {
+          // Android 13 이상
+          if (await Permission.photos.request().isGranted) {
+            hasPermission = true;
+          }
+          // Android 13 미만
+          else if (await Permission.storage.request().isGranted) {
+            hasPermission = true;
+          }
+        }
+      } else if (Platform.isIOS) {
+        if (await Permission.photos.isGranted) {
+          hasPermission = true;
+        } else {
+          final status = await Permission.photos.request();
+          hasPermission = status.isGranted;
+        }
+      }
+      
+      if (!hasPermission) {
+        throw Exception('갤러리 접근 권한이 필요합니다');
+      }
+      
+      // 비디오 URL 생성
+      final fullUrl = '${ApiConstants.videoBaseUrl}${widget.videoUrl}';
+      print('Saving video from URL: $fullUrl');
+      
+      // 갤러리에 저장
+      final result = await GallerySaver.saveVideo(
+        fullUrl,
+        albumName: 'Story Book',
       );
       
-      Navigator.popUntil(context, (route) => route.isFirst);
+      if (result == true) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('갤러리에 저장되었습니다 🎉'),
+            backgroundColor: Colors.green,
+            duration: Duration(seconds: 2),
+          ),
+        );
+        
+        // 저장 성공 후 약간의 딜레이를 두고 화면 닫기
+        await Future.delayed(const Duration(seconds: 1));
+        
+        if (mounted) {
+          Navigator.popUntil(context, (route) => route.isFirst);
+        }
+      } else {
+        throw Exception('갤러리 저장 실패');
+      }
     } catch (e) {
+      print('Error saving to gallery: $e');
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('저장 실패: $e')),
+        SnackBar(
+          content: Text('저장 실패: ${e.toString()}'),
+          backgroundColor: Colors.red,
+          duration: const Duration(seconds: 3),
+        ),
       );
     } finally {
-      setState(() {
-        _isSaving = false;
-      });
+      if (mounted) {
+        setState(() {
+          _isSaving = false;
+        });
+      }
     }
   }
 
