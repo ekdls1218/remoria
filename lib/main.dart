@@ -43,6 +43,7 @@ class MyApp extends StatelessWidget {
         title: 'Story Book',
         debugShowCheckedModeBanner: false, // DEBUG 배너 제거
         theme: ThemeData(
+          fontFamily: 'SUIT',
           colorScheme: ColorScheme.fromSeed(
             seedColor: const Color(0xFFEDE8D0),
             brightness: Brightness.light,
