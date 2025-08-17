@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:http/http.dart' as http;
 import '../providers/auth_provider.dart';
 import '../constants/api_constants.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
@@ -10,18 +11,8 @@ class LoginScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF9F6),
+      backgroundColor: const Color(0xFFFE7B29),
       body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFFEDE8D0),
-              Color(0xFFE5DFC7),
-            ],
-          ),
-        ),
         child: SafeArea(
           child: Center(
             child: Padding(
@@ -31,31 +22,15 @@ class LoginScreen extends StatelessWidget {
                 children: [
                   // 앱 로고 또는 타이틀
                   Container(
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.9),
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.1),
-                          blurRadius: 20,
-                          offset: const Offset(0, 10),
-                        ),
-                      ],
-                    ),
-                    child: const Icon(
-                      Icons.book,
-                      size: 80,
-                      color: Color(0xFF8B7355),
-                    ),
+                    child: SvgPicture.asset('assets/icons/logo_white.svg')
                   ),
                   const SizedBox(height: 24),
                   const Text(
-                    'Story Book',
+                    'Remoria',
                     style: TextStyle(
                       fontSize: 32,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF5D4E37),
+                      fontWeight: FontWeight.w900,
+                      color: Colors.white,
                       letterSpacing: 1.5,
                     ),
                   ),
@@ -64,7 +39,7 @@ class LoginScreen extends StatelessWidget {
                     '당신의 여행 이야기를 공유하세요',
                     style: TextStyle(
                       fontSize: 16,
-                      color: Color(0xFF7D6F5D),
+                      color: Colors.white,
                     ),
                   ),
                   const SizedBox(height: 48),

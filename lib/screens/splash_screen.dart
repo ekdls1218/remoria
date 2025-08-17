@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 
@@ -36,38 +37,25 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Theme.of(context).primaryColor.withOpacity(0.8),
-              Theme.of(context).primaryColor,
-            ],
-          ),
-        ),
-        child: const Center(
+        child: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                Icons.book,
-                size: 100,
-                color: Colors.white,
-              ),
+              SvgPicture.asset('assets/icons/logo_color.svg'),
               SizedBox(height: 24),
-              Text(
-                'Story Book',
-                style: TextStyle(
-                  fontSize: 32,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                ),
-              ),
+              // Text(
+              //   'Remoria',
+              //   style: TextStyle(
+              //     fontSize: 32,
+              //     fontWeight: FontWeight.w900,
+              //     color: Color(0xFFFE7B29),
+              //   ),
+              // ),
               SizedBox(height: 48),
               CircularProgressIndicator(
-                color: Colors.white,
+                color: Color(0xFFFE7B29),
               ),
             ],
           ),
