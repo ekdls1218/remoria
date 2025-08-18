@@ -62,12 +62,9 @@ class StoryScreenState extends State<StoryScreen> {
                   ],
                 ),
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
+                child: Center(
                     // 정렬 토글 및 상세보기 버튼
-                    Row(
-                      children: [
+                    child:
                         SegmentedButton<SortOrder>(
                           segments: const [
                             ButtonSegment(
@@ -87,33 +84,44 @@ class StoryScreenState extends State<StoryScreen> {
                             context.read<StoryProvider>().setSortOrder(_sortOrder);
                           },
                           style: ButtonStyle(
+                            side: MaterialStateProperty.all(
+                              BorderSide(color: Color(0xFFDDDDDD))
+                            ),
+                            shape: MaterialStateProperty.all(
+                              RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12), // radius 조절
+                              ),
+                            ),
                             backgroundColor: MaterialStateProperty.resolveWith((states) {
                               if (states.contains(MaterialState.selected)) {
-                                return const Color(0xFFEDE8D0);
+                                return Colors.white;
                               }
-                              return Colors.transparent;
+                              return Color(0xFFF3F3F3);
+                            }),
+                            foregroundColor: MaterialStateProperty.resolveWith((states) {
+                              if (states.contains(MaterialState.selected)) {
+                                return Color(0xFF4A4A4A); // 선택 글자 색
+                              }
+                              return Color(0xFFB3B3B3); // 비선택 글자 색
                             }),
                           ),
                         ),
-                        const SizedBox(width: 8),
-                        // 상세보기 버튼
-                        IconButton(
-                          icon: const Icon(Icons.grid_view, color: Color(0xFF8B7355)),
-                          tooltip: '상세보기',
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => AllStoriesScreen(
-                                  sortOrder: _sortOrder,
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ],
-                    ),
-                  ],
+                        // const SizedBox(width: 8),
+                        // // 상세보기 버튼
+                        // IconButton(
+                        //   icon: const Icon(Icons.grid_view, color: Color(0xFF8B7355)),
+                        //   tooltip: '상세보기',
+                        //   onPressed: () {
+                        //     Navigator.push(
+                        //       context,
+                        //       MaterialPageRoute(
+                        //         builder: (context) => AllStoriesScreen(
+                        //           sortOrder: _sortOrder,
+                        //         ),
+                        //       ),
+                        //     );
+                        //   },
+                        // ),
                 ),
               ),
               
@@ -205,12 +213,23 @@ class StoryScreenState extends State<StoryScreen> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text(
-                            '지역별 스토리',
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                            ),
+                          Column(
+                            children: [
+                              Text(
+                                '지역 이야기',
+                                style: TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w800,
+                                  color: Color(0xFF4A4A4A)
+                                ),
+                              ),
+                              Container(
+                                  margin: const EdgeInsets.only(top: 2),
+                                  height: 2,
+                                  width: 50,
+                                  color: Color(0xFFFE7B29)
+                              ),
+                            ],
                           ),
                           // 지역 선택 버튼
                           Consumer<RegionProvider>(
@@ -355,7 +374,7 @@ class StoryScreenState extends State<StoryScreen> {
                       child: Container(
                         padding: const EdgeInsets.all(16),
                         child: Image.asset(
-                          'assets/images/korea_map.png',
+                          'assets/images/korea_map2.png',
                           fit: BoxFit.contain,
                         ),
                       ),

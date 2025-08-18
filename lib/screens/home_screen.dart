@@ -46,15 +46,13 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text(
-          'STORY BOOK',
+          'Remoria',
           style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 24,
-            letterSpacing: 1.2,
+            fontWeight: FontWeight.w900,
+            fontSize: 36,
+            // color: Color(0xFFFE7B29),
           ),
         ),
-        centerTitle: true,
-        backgroundColor: const Color(0xFFEDE8D0),
         elevation: 0,
         actions: [
           IconButton(
@@ -72,40 +70,53 @@ class _HomeScreenState extends State<HomeScreen> {
         index: _selectedIndex,
         children: _screens,
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedIndex,
-        onDestinationSelected: (index) {
-          // 홈 탭으로 돌아왔을 때 스토리 다시 로드
-          if (index == 0 && _selectedIndex != 0) {
-            _storyScreenKey.currentState?.loadStories();
-          }
-          setState(() {
-            _selectedIndex = index;
-          });
-        },
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: '홈(숏츠)',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.add_circle_outline),
-            selectedIcon: Icon(Icons.add_circle),
-            label: '생성',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.auto_stories_outlined),
-            selectedIcon: Icon(Icons.auto_stories),
-            label: '생성2',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person),
-            label: '마이',
-          ),
-        ],
-      ),
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.1), // 그림자 색
+              blurRadius: 5,  // 번짐 정도
+              spreadRadius: 0,
+              offset: const Offset(0, -1), // 위쪽(-y)으로 그림자
+            ),
+          ],
+        ),
+        child: NavigationBar(
+          selectedIndex: _selectedIndex,
+          onDestinationSelected: (index) {
+            // 홈 탭으로 돌아왔을 때 스토리 다시 로드
+            if (index == 0 && _selectedIndex != 0) {
+              _storyScreenKey.currentState?.loadStories();
+            }
+            setState(() {
+              _selectedIndex = index;
+            });
+          },
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.home,),
+              selectedIcon: Icon(Icons.home),
+              label: '홈',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.textsms),
+              selectedIcon: Icon(Icons.textsms),
+              label: '채팅',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.add_circle),
+              selectedIcon: Icon(Icons.add_circle),
+              label: '생성',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.person),
+              selectedIcon: Icon(Icons.person),
+              label: 'MY',
+            ),
+          ],
+        ),
+      )
     );
   }
 }
