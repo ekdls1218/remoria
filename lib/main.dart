@@ -44,17 +44,17 @@ class MyApp extends StatelessWidget {
         debugShowCheckedModeBanner: false, // DEBUG 배너 제거
         theme: ThemeData(
           fontFamily: 'SUIT',
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: const Color(0xFFEDE8D0),
-            brightness: Brightness.light,
+          colorScheme: const ColorScheme.light(
+            primary: Color(0xFFFE7B29),   // 메인 색상
+            secondary: Color(0xFFFAD75E), // 보조 색상
+            background: Colors.white
           ),
-          primaryColor: const Color(0xFFEDE8D0),
-          scaffoldBackgroundColor: Colors.grey[50],
+          scaffoldBackgroundColor: Colors.white,
           appBarTheme: const AppBarTheme(
-            backgroundColor: Color(0xFFEDE8D0),
-            foregroundColor: Colors.black87,
+            backgroundColor: Colors.white,
+            foregroundColor: Color(0xFFFE7B29),
             elevation: 0,
-            centerTitle: true,
+            surfaceTintColor: Colors.transparent,
           ),
           elevatedButtonTheme: ElevatedButtonThemeData(
             style: ElevatedButton.styleFrom(
@@ -72,11 +72,32 @@ class MyApp extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
             ),
           ),
-          bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+          navigationBarTheme: NavigationBarThemeData(
+            height: 70,
             backgroundColor: Colors.white,
-            selectedItemColor: Color(0xFFB8B299),
-            unselectedItemColor: Colors.grey,
+            surfaceTintColor: Colors.transparent,
+            indicatorColor: Colors.transparent,
+            iconTheme: MaterialStateProperty.resolveWith((states) {
+              final selected = states.contains(MaterialState.selected);
+              return IconThemeData(
+                color: selected ? const Color(0xFFFE7B29) : const Color(0xFFB3B3B3),
+                size: 30,
+              );
+            }),
+            labelTextStyle: MaterialStateProperty.resolveWith((states) {
+              final selected = states.contains(MaterialState.selected);
+              return TextStyle(
+                color: selected ? const Color(0xFFFE7B29) : const Color(0xFFB3B3B3),
+                fontWeight: FontWeight.w600,
+                fontSize: 12,
+              );
+            }),
           ),
+          // 전역 스플래쉬 설정
+          splashFactory: NoSplash.splashFactory,
+          highlightColor: Colors.transparent,
+          splashColor: Colors.transparent,
+          hoverColor: Colors.transparent,
           useMaterial3: true,
         ),
         initialRoute: '/',
