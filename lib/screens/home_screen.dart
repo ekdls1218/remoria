@@ -95,7 +95,7 @@ class _HomeScreenState extends State<HomeScreen> {
           },
           destinations: const [
             NavigationDestination(
-              icon: Icon(Icons.home,),
+              icon: Icon(Icons.home),
               selectedIcon: Icon(Icons.home),
               label: '홈',
             ),
