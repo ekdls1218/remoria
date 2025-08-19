@@ -18,32 +18,32 @@ class _StorybookCreationScreenState extends State<StorybookCreationScreen> {
   final StorybookGenerationService _generationService = StorybookGenerationService();
   final TextEditingController _textController = TextEditingController();
   final TextEditingController _characterController = TextEditingController();
-  
+
   String _inputType = 'text'; // text, audio_upload, audio_record
   String _imageStyle = 'pixar'; // pixar, cyberpunk, ghibli
-  
+
   File? _audioFile;
   File? _characterImage;
-  
+
   bool _isLoading = false;
-  
+
   // 녹음 관련 상태
   bool _isRecording = false;
-  
+
   @override
   void dispose() {
     _textController.dispose();
     _characterController.dispose();
     super.dispose();
   }
-  
+
   Future<void> _pickAudioFile() async {
     try {
       FilePickerResult? result = await FilePicker.platform.pickFiles(
         type: FileType.audio,
         allowMultiple: false,
       );
-      
+
       if (result != null && result.files.single.path != null) {
         setState(() {
           _audioFile = File(result.files.single.path!);
@@ -55,18 +55,22 @@ class _StorybookCreationScreenState extends State<StorybookCreationScreen> {
       );
     }
   }
-  
+
   Future<void> _pickCharacterImage() async {
     final picker = ImagePicker();
     final pickedFile = await picker.pickImage(source: ImageSource.gallery);
-    
+
     if (pickedFile != null) {
       setState(() {
         _characterImage = File(pickedFile.path);
       });
     }
   }
-  
+
+  Future<void> _removeCharacterImage() async {
+    setState(() => _characterImage = null);
+  }
+
   Future<void> _startRecording() async {
     setState(() {
       _isRecording = true;
@@ -74,14 +78,14 @@ class _StorybookCreationScreenState extends State<StorybookCreationScreen> {
     // 실제 녹음 로직 구현 필요
     // flutter_sound 패키지 사용 권장
   }
-  
+
   Future<void> _stopRecording() async {
     setState(() {
       _isRecording = false;
       _audioFile = File('recorded_audio.mp3'); // 실제로는 녹음된 파일 경로
     });
   }
-  
+
   Future<void> _generateStorybook() async {
     if (_inputType == 'text' && _textController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -89,18 +93,18 @@ class _StorybookCreationScreenState extends State<StorybookCreationScreen> {
       );
       return;
     }
-    
+
     if (_inputType != 'text' && _audioFile == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('오디오 파일을 선택해주세요')),
       );
       return;
     }
-    
+
     setState(() {
       _isLoading = true;
     });
-    
+
     try {
       final result = await _generationService.generateStorybook(
         inputType: _inputType,
@@ -110,7 +114,7 @@ class _StorybookCreationScreenState extends State<StorybookCreationScreen> {
         audioFile: _audioFile,
         characterImage: _characterImage,
       );
-      
+
       if (result['status'] == 'success') {
         Navigator.push(
           context,
@@ -133,108 +137,127 @@ class _StorybookCreationScreenState extends State<StorybookCreationScreen> {
       });
     }
   }
-  
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('스토리북 만들기'),
+        title: const Text(
+            '스토리 북 생성',
+          style: TextStyle(
+            color: Color(0xFF4A4A4A),
+            fontWeight: FontWeight.w800,
+            fontSize: 24,
+          ),
+        ),
         centerTitle: true,
+
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : SingleChildScrollView(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // 입력 방식 선택
-                  const Text(
-                    '스토리 내용 입력 방식',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 12),
-                  _buildInputTypeSelection(),
-                  const SizedBox(height: 24),
-                  
-                  // 선택된 입력 방식에 따른 UI
-                  _buildInputInterface(),
-                  const SizedBox(height: 24),
-                  
-                  // 이미지 스타일 선택
-                  const Text(
-                    '이미지 컨셉 선택',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 12),
-                  _buildImageStyleSelection(),
-                  const SizedBox(height: 24),
-                  
-                  // 사용자 사진 등장인물 옵션
-                  const Text(
-                    '등장인물 설정 (선택사항)',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 12),
-                  _buildCharacterOption(),
-                  const SizedBox(height: 32),
-                  
-                  // 생성 버튼
-                  SizedBox(
-                    width: double.infinity,
-                    height: 50,
-                    child: ElevatedButton(
-                      onPressed: _generateStorybook,
-                      child: const Text(
-                        '스토리북 생성',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                  ),
-                ],
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          // mainAxisAlignment: MainAxisAlignment.start,
+
+          children: [
+            // 입력 방식 선택
+            const Text(
+              '이야기 입력하기',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF4A4A4A)),
+            ),
+            const SizedBox(height: 12),
+            _buildInputTypeSelection(),
+            const SizedBox(height: 24),
+
+            // 선택된 입력 방식에 따른 UI
+            _buildInputInterface(),
+            const SizedBox(height: 24),
+
+            // 이미지 스타일 선택
+            const Text(
+              '영상 분위기 고르기',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF4A4A4A)),
+            ),
+            const SizedBox(height: 12),
+            _buildImageStyleSelection(),
+            const SizedBox(height: 24),
+
+            // 사용자 사진 등장인물 옵션
+            const Text(
+              '주인공 얼굴 설정하기(선택)',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF4A4A4A)),
+            ),
+            const SizedBox(height: 12),
+            _buildCharacterOption(),
+            const SizedBox(height: 32),
+          ],
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            border: const Border(top: BorderSide(color: Color(0x11000000))),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.08),
+                blurRadius: 8,
+                offset: const Offset(0, -2),
+              ),
+            ],
+          ),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+          child: SizedBox( // 생성 버튼
+            width: double.infinity,
+            height: 50,
+            child: ElevatedButton(
+              onPressed: _generateStorybook,
+              child: const Text(
+                '스토리북 생성',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
             ),
+          ),
+        ),
+      ),
     );
   }
-  
+
   Widget _buildInputTypeSelection() {
-    return Column(
-      children: [
-        RadioListTile<String>(
-          title: const Text('✏️ 텍스트 입력'),
-          value: 'text',
-          groupValue: _inputType,
-          onChanged: (value) {
-            setState(() {
-              _inputType = value!;
-              _audioFile = null;
-            });
-          },
-        ),
-        RadioListTile<String>(
-          title: const Text('🎙️ 녹음 업로드'),
-          value: 'audio_upload',
-          groupValue: _inputType,
-          onChanged: (value) {
-            setState(() {
-              _inputType = value!;
-            });
-          },
-        ),
-        RadioListTile<String>(
-          title: const Text('📢 즉석 녹음'),
-          value: 'audio_record',
-          groupValue: _inputType,
-          onChanged: (value) {
-            setState(() {
-              _inputType = value!;
-            });
-          },
-        ),
-      ],
+    final options = const [
+      ['text', '텍스트'],
+      ['audio_upload', '녹음'],
+      ['audio_record', '직접 녹음']
+    ];
+
+    return Wrap(
+      spacing: 8,
+      children: options.map((o) {
+        final id = o[0]!, label = o[1]!;
+        final selected = _inputType == id;
+        return ChoiceChip(
+            label: Text(label),
+            selected: selected,
+            showCheckmark: false,
+            onSelected: (_) => setState(() => _inputType = id),
+            shape: const StadiumBorder(),
+            side: BorderSide(
+              color: Color(0xFFFE7B29),
+              width: 1,
+            ),
+            selectedColor: Color(0xFFFE7B29),
+            backgroundColor: Colors.white,
+            labelStyle: TextStyle(
+              color: selected? Colors.white : Color(0xFF767676)
+            ),
+        );
+      }).toList(),
     );
   }
-  
+
   Widget _buildInputInterface() {
     switch (_inputType) {
       case 'text':
@@ -242,11 +265,20 @@ class _StorybookCreationScreenState extends State<StorybookCreationScreen> {
           controller: _textController,
           maxLines: 5,
           decoration: const InputDecoration(
-            hintText: '스토리 내용을 입력하세요...',
+            hintText:'스토리를 입력하세요.',
+            hintStyle: TextStyle(
+              color: Color(0xFF767676),
+              fontSize: 16,
+            ),
             border: OutlineInputBorder(),
+            enabledBorder: OutlineInputBorder(
+              borderSide: BorderSide(color: Color(0xFF767676),
+              ),
+              borderRadius: BorderRadius.all(Radius.circular(10)),
+            ),
           ),
         );
-        
+
       case 'audio_upload':
         return Container(
           padding: const EdgeInsets.all(16),
@@ -276,7 +308,7 @@ class _StorybookCreationScreenState extends State<StorybookCreationScreen> {
             ],
           ),
         );
-        
+
       case 'audio_record':
         return Container(
           padding: const EdgeInsets.all(16),
@@ -309,84 +341,149 @@ class _StorybookCreationScreenState extends State<StorybookCreationScreen> {
             ],
           ),
         );
-        
+
       default:
         return Container();
     }
   }
-  
+
   Widget _buildImageStyleSelection() {
-    return Wrap(
-      spacing: 8,
-      children: [
-        ChoiceChip(
-          label: const Text('픽사 스타일'),
-          selected: _imageStyle == 'pixar',
-          onSelected: (selected) {
-            setState(() {
-              _imageStyle = 'pixar';
-            });
-          },
-        ),
-        ChoiceChip(
-          label: const Text('사이버펑크 스타일'),
-          selected: _imageStyle == 'cyberpunk',
-          onSelected: (selected) {
-            setState(() {
-              _imageStyle = 'cyberpunk';
-            });
-          },
-        ),
-        ChoiceChip(
-          label: const Text('지브리 스타일'),
-          selected: _imageStyle == 'ghibli',
-          onSelected: (selected) {
-            setState(() {
-              _imageStyle = 'ghibli';
-            });
-          },
-        ),
-      ],
-    );
-  }
-  
-  Widget _buildCharacterOption() {
-    return Column(
-      children: [
-        if (_characterImage != null)
-          Container(
-            height: 100,
-            width: 100,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
-              image: DecorationImage(
-                image: FileImage(_characterImage!),
+    final options = const [
+      (id: 'ghibli', img: 'assets/images/test_img1.png'),
+      (id: 'pixar', img: 'assets/images/test_img2.png'),
+      (id: 'sunjeong', img: 'assets/images/test_img3.png'),
+    ];
+    return GridView.count(
+      shrinkWrap: true, // 부모 스크롤 안에서 내 크기 만큼만 레이아웃
+      physics: const NeverScrollableScrollPhysics(), // 그리드 자체 스크롤 비활성화
+      crossAxisCount: 3, // 3열 고정
+      mainAxisSpacing: 12, // 행 간격
+      crossAxisSpacing: 12, // 열 간격
+      childAspectRatio: 0.95,  // 정사각 이미지만 쓰면 1.0, 지금은 세로가 살짝 더 큼
+      children: options.map((opt) {
+        final selected = _imageStyle == opt.id;
+        const radius = 10.0;
+        const highlight = Color(0xFFFE7B29); // 테두리 색
+        return GestureDetector(
+          onTapDown: (_) => setState(() => _imageStyle = opt.id),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 0), // 테두리 애니메이션 시간
+            decoration: BoxDecoration( // 카드 스타일
+              borderRadius: BorderRadius.circular(radius),
+              border: Border.all(
+                color: selected ? highlight : Colors.transparent,
+                width: 4,
+              ),
+            ),
+            // 둥근 모서리로 이미지까지 클리핑
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(5.0),
+              child: Image(
+                image: AssetImage(opt.img),
                 fit: BoxFit.cover,
               ),
             ),
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  Widget _buildCharacterOption() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.start,
+      children: [
+        if (_characterImage != null) // 사진 선택 후
+          Container(
+            height: 80,
+            width: 80,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: Image.file(
+                    _characterImage!,
+                    fit: BoxFit.cover,
+                    height: 80,
+                    width: 80,
+                  ),
+                ),
+                Positioned(
+                    top: -8,
+                    right: -8,
+                    child: GestureDetector(
+                      onTap: _removeCharacterImage,
+                      child: Container(
+                        width: 20,
+                        height: 20,
+                        decoration: BoxDecoration(
+                        color: const Color(0xFF767676),
+                        shape: BoxShape.circle,
+                        ),
+                        alignment: Alignment.center,
+                        child: const Icon(
+                          Icons.close,
+                          size: 16,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                ),
+              ],
+            ),
           )
         else
-          Container(
-            height: 100,
-            width: 100,
-            decoration: BoxDecoration(
-              border: Border.all(color: Colors.grey),
-              borderRadius: BorderRadius.circular(8),
+          Container( // 사진 선택 전
+            height: 90,
+            width: 90,
+            child: TextButton(
+              onPressed:  _pickCharacterImage,
+              style: TextButton.styleFrom(
+                backgroundColor: const Color(0xFFCCCCCC),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10), // 둥근 모서리
+                ),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: const [
+                  Icon(
+                    Icons.add_photo_alternate_outlined,
+                    size: 50,
+                    color: Color(0xFF4A4D51),
+                  ),
+                  SizedBox(height: 4),
+                  Text('사진 업로드', style: TextStyle(color: Color(0xFF767676), fontSize: 10)),
+                ],
+              ),
             ),
-            child: const Icon(Icons.person_add, size: 48, color: Colors.grey),
           ),
-        const SizedBox(height: 8),
-        ElevatedButton(
-          onPressed: _pickCharacterImage,
-          child: const Text('사진 업로드'),
-        ),
-        const SizedBox(height: 16),
-        TextField(
-          controller: _characterController,
-          maxLines: 2,
-          decoration: const InputDecoration(
-            hintText: '등장인물 설명 (예: 갈색 머리의 활발한 소녀)',
-            border: OutlineInputBorder(),
+        const SizedBox(width: 14),
+        Expanded(
+          child: TextField( // 등장인물 설정 Text
+            controller: _characterController,
+            maxLines: 3,
+            decoration: const InputDecoration(
+              hintText: '인물의 이름을 입력해주세요.',
+              hintStyle: TextStyle(
+                color: Color(0xFF767676),
+                fontSize: 14,
+              ),
+              alignLabelWithHint: true, // hint를 위쪽 정렬
+              contentPadding: EdgeInsets.only(
+                left: 12,   // 좌측 여백
+                top: 8,     // 위쪽 여백
+                right: 12,
+                bottom: 8,
+              ),
+              border: OutlineInputBorder(),
+              enabledBorder: OutlineInputBorder(
+                borderSide: BorderSide(color: Color(0xFF767676),
+                ),
+                borderRadius: BorderRadius.all(Radius.circular(10)),
+              ),
+            ),
           ),
         ),
       ],
