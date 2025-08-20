@@ -84,7 +84,16 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         child: NavigationBar(
           selectedIndex: _selectedIndex,
-          onDestinationSelected: (index) {
+          onDestinationSelected: (index) async{
+            if (index == 2) {
+              await Navigator.of(context).push(
+                MaterialPageRoute(
+                  fullscreenDialog: true,                 // iOS식 모달 느낌
+                  builder: (_) => const StorybookCreationScreen(),
+                ),
+              );
+              return; // index 바꾸지 않음
+            }
             // 홈 탭으로 돌아왔을 때 스토리 다시 로드
             if (index == 0 && _selectedIndex != 0) {
               _storyScreenKey.currentState?.loadStories();
