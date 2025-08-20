@@ -142,16 +142,30 @@ class _StorybookCreationScreenState extends State<StorybookCreationScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+            onPressed: () => Navigator.pop(context),
+            icon: const Icon(
+                Icons.close,
+                color: Color(0xFF4A4A4A),
+            )
+        ),
         title: const Text(
             '스토리 북 생성',
           style: TextStyle(
             color: Color(0xFF4A4A4A),
             fontWeight: FontWeight.w800,
-            fontSize: 24,
+            fontSize: 20,
           ),
         ),
         centerTitle: true,
-
+        elevation: 0, // 그림자 제거
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Container(
+            color: Colors.black.withOpacity(0.1), // 밑줄 색
+            height: 1,
+          ),
+        ),
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
@@ -200,12 +214,12 @@ class _StorybookCreationScreenState extends State<StorybookCreationScreen> {
         child: Container(
           decoration: BoxDecoration(
             color: Colors.white,
-            border: const Border(top: BorderSide(color: Color(0x11000000))),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.08),
-                blurRadius: 8,
-                offset: const Offset(0, -2),
+                color: Colors.black.withOpacity(0.1), // 그림자 색
+                blurRadius: 5,  // 번짐 정도
+                spreadRadius: 0,
+                offset: const Offset(0, -1), // 위쪽(-y)으로 그림자
               ),
             ],
           ),
@@ -215,9 +229,16 @@ class _StorybookCreationScreenState extends State<StorybookCreationScreen> {
             height: 50,
             child: ElevatedButton(
               onPressed: _generateStorybook,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Color(0xFFFE7B29),
+                foregroundColor: Colors.white
+              ),
               child: const Text(
                 '스토리북 생성',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                ),
               ),
             ),
           ),
