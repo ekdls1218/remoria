@@ -374,7 +374,7 @@ class StoryScreenState extends State<StoryScreen> {
                       child: Container(
                         padding: const EdgeInsets.all(16),
                         child: Image.asset(
-                          'assets/images/korea_map2.png',
+                          'assets/images/korea_map4.png',
                           fit: BoxFit.contain,
                         ),
                       ),
