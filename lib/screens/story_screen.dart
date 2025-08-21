@@ -106,22 +106,6 @@ class StoryScreenState extends State<StoryScreen> {
                             }),
                           ),
                         ),
-                        // const SizedBox(width: 8),
-                        // // 상세보기 버튼
-                        // IconButton(
-                        //   icon: const Icon(Icons.grid_view, color: Color(0xFF8B7355)),
-                        //   tooltip: '상세보기',
-                        //   onPressed: () {
-                        //     Navigator.push(
-                        //       context,
-                        //       MaterialPageRoute(
-                        //         builder: (context) => AllStoriesScreen(
-                        //           sortOrder: _sortOrder,
-                        //         ),
-                        //       ),
-                        //     );
-                        //   },
-                        // ),
                 ),
               ),
               
@@ -309,74 +293,153 @@ class StoryScreenState extends State<StoryScreen> {
                     const SizedBox(height: 20),
                     
                     // 지도 이미지
-                    GestureDetector(
-                      onTapDown: (TapDownDetails details) {
-                        // 이미지의 실제 렌더링된 크기를 기준으로 계산
-                        final RenderBox box = context.findRenderObject() as RenderBox;
-                        final Offset localPosition = details.localPosition;
-                        
-                        // 이미지 컨테이너의 패딩을 고려
-                        final double imageWidth = MediaQuery.of(context).size.width - 32; // padding 16 * 2
-                        final double imageHeight = imageWidth * 1.2; // 한국 지도의 대략적인 비율
-                        
-                        final double dx = localPosition.dx / imageWidth;
-                        final double dy = localPosition.dy / imageHeight;
-                        
-                        // 클릭 좌표 출력
-                        print('=== 지도 클릭 ===');
-                        print('절대 좌표: x=${localPosition.dx}, y=${localPosition.dy}');
-                        print('상대 좌표: x=$dx, y=$dy');
-                        print('이미지 크기: $imageWidth x $imageHeight');
-                        
-                        // 각 지역의 중심점 정의 (실제 클릭 로그를 기반으로 조정)
-                        final Map<String, Map<String, double>> regionCenters = {
-                          '수도권': {'x': 0.40, 'y': 0.25},   // 서울/경기 위치
-                          '강원': {'x': 0.60, 'y': 0.20},     // 강원도 중심
-                          '충청': {'x': 0.43, 'y': 0.42},     // 충청도 중심  
-                          '전라': {'x': 0.40, 'y': 0.65},     // 전라도 중심
-                          '경상': {'x': 0.67, 'y': 0.55},     // 경상도 중심
-                        };
-                        
-                        // 클릭 지점에서 가장 가까운 지역 찾기
-                        String? selectedRegion;
-                        double minDistance = double.infinity;
-                        
-                        regionCenters.forEach((region, center) {
-                          // 유클리드 거리 계산
-                          double distance = math.sqrt(
-                            math.pow(dx - center['x']!, 2) + 
-                            math.pow(dy - center['y']!, 2)
-                          );
-                          
-                          print('$region - 중심점: (${center['x']}, ${center['y']}), 거리: $distance');
-                          
-                          // 반경 0.25 내에 있으면서 가장 가까운 지역 선택
-                          if (distance < 0.25 && distance < minDistance) {
-                            minDistance = distance;
-                            selectedRegion = region;
-                          }
-                        });
-                        
-                        print('선택된 지역: $selectedRegion');
-                        print('================');
-                        
-                        if (selectedRegion != null) {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => RegionStoriesScreen(
-                                regionCategory: selectedRegion!,
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: GestureDetector(
+                        onTapDown: (TapDownDetails details) {
+                          // 이미지의 실제 렌더링된 크기를 기준으로 계산
+                          final Offset localPosition = details.localPosition;
+
+                          // 이미지 컨테이너의 패딩을 고려
+                          final double imageWidth = MediaQuery.of(context).size.width - 32; // padding 16 * 2
+                          final double imageHeight = imageWidth * 1.2; // 한국 지도의 대략적인 비율
+
+                          // 터치 좌표 -> 상태 좌표(0~1)
+                          final double dx = localPosition.dx / imageWidth;
+                          final double dy = localPosition.dy / imageHeight;
+
+                          // 클릭 좌표 출력
+                          print('=== 지도 클릭 ===');
+                          print('절대 좌표: x=${localPosition.dx}, y=${localPosition.dy}');
+                          print('상대 좌표: x=$dx, y=$dy');
+                          print('이미지 크기: $imageWidth x $imageHeight');
+
+                          // 각 지역의 중심점 정의 (실제 클릭 로그를 기반으로 조정)
+                          final Map<String, Map<String, double>> regionCenters = {
+                            '서울\n경기': {'x': 0.38, 'y': 0.29},   // 서울/경기 위치
+                            '강원': {'x': 0.61, 'y': 0.17},     // 강원도 중심
+                            '충청': {'x': 0.37, 'y': 0.40},     // 충청도 중심
+                            '전라': {'x': 0.32, 'y': 0.65},     // 전라도 중심
+                            '경상': {'x': 0.65, 'y': 0.54},     // 경상도 중심
+                            '제주': {'x': 0.16, 'y': 1.05},     // 제주도 중심
+                          };
+
+
+                          String? selectedRegion; // 현재 선택된 지역
+                          double minDistance = double.infinity; // 가장 가까운 거리 값
+
+                          // 모든 지역 중심 좌표 하나씩 순회
+                          regionCenters.forEach((region, center) {
+                            // 유클리드 거리 계산
+                            double distance = math.sqrt(
+                              math.pow(dx - center['x']!, 2) +
+                              math.pow(dy - center['y']!, 2)
+                            );
+
+                            print('$region - 중심점: (${center['x']}, ${center['y']}), 거리: $distance');
+
+                            // 반경 0.25 내에 있으면서 가장 가까운 지역 선택
+                            if (distance < 0.25 && distance < minDistance) {
+                              minDistance = distance;
+                              selectedRegion = region;
+                            }
+                          });
+
+                          print('선택된 지역: $selectedRegion');
+                          print('================');
+
+                          if (selectedRegion != null) {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => RegionStoriesScreen(
+                                  regionCategory: selectedRegion!,
+                                ),
                               ),
+                            );
+                          }
+                        },
+
+                        child: AspectRatio(
+                            aspectRatio: 1 / 1.2,
+                            child: LayoutBuilder(
+                                builder: (context, constraints) {
+                                  final w = constraints.maxWidth;
+                                  final h = constraints.maxHeight;
+
+                                  // 원하는 버튼 지름 (반응형)
+                                  final double dotDiameter = w * 0.14;
+                                  final double radius = dotDiameter / 2;
+
+                                  // 기존에 쓰던 지역 중심 좌표(0~1) 재사용
+                                  final Map<String, Offset> regionCenters = {
+                                    '서울\n경기': const Offset(0.38, 0.20),
+                                    '강원': const Offset(0.61, 0.17),
+                                    '충청': const Offset(0.37, 0.40),
+                                    '전라': const Offset(0.32, 0.65),
+                                    '경상': const Offset(0.65, 0.54),
+                                    '제주': const Offset(0.16, 0.95),
+                                  };
+                                return Stack(
+                                  children: [
+                                    Positioned.fill(
+                                        child: Image.asset(
+                                          'assets/images/korea_map4.png',
+                                          fit: BoxFit.contain,
+                                        ),
+                                    ),
+                                    // 지역별 동그란 버튼
+                                    ...regionCenters.entries.map((e) {
+                                      final region = e.key;
+                                      final pos = e.value; // 0~1 상대좌표
+                                      final left = pos.dx * w - radius;
+                                      final top  = pos.dy * h - radius;
+
+                                      return Positioned(
+                                        left: left,
+                                        top: top,
+                                        width: dotDiameter,
+                                        height: dotDiameter,
+                                        child: ElevatedButton(
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: Color(0xFFFFF0BD),
+                                            foregroundColor: Color(0xFF4A4A4A),
+                                            padding: EdgeInsets.zero,
+                                            shape: const CircleBorder(),
+                                          ),
+                                          onPressed: () {
+                                            Navigator.push(
+                                              context,
+                                              MaterialPageRoute(
+                                                builder: (context) => RegionStoriesScreen(
+                                                  regionCategory: region,
+                                                ),
+                                              ),
+                                            );
+                                          },
+                                          child: Text(
+                                              region,
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w800
+                                              ),
+                                          ),
+                                        ),
+                                      );
+                                    }).toList(),
+
+                                  ],
+                                );
+                                },
                             ),
-                          );
-                        }
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.all(16),
-                        child: Image.asset(
-                          'assets/images/korea_map4.png',
-                          fit: BoxFit.contain,
                         ),
+                        // child: Container(
+                        //   padding: const EdgeInsets.all(16),
+                        //   child: Image.asset(
+                        //     'assets/images/korea_map4.png',
+                        //     fit: BoxFit.contain,
+                        //   ),
+                        // ),
                       ),
                     ),
                   ],
@@ -389,6 +452,7 @@ class StoryScreenState extends State<StoryScreen> {
     );
   }
 }
+
 
 class _StoryThumbnailCard extends StatelessWidget {
   final Story story;
