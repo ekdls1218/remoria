@@ -310,7 +310,7 @@ class _StorybookCreationScreenState extends State<StorybookCreationScreen> {
           child: Column(
             children: [
               Icon(
-                Icons.audio_file,
+                Icons.drive_folder_upload,
                 size: 48,
                 color: _audioFile != null ? Colors.blue : Colors.grey,
               ),
@@ -340,9 +340,9 @@ class _StorybookCreationScreenState extends State<StorybookCreationScreen> {
           child: Column(
             children: [
               Icon(
-                _isRecording ? Icons.mic : Icons.mic_none,
+                _isRecording ? Icons.settings_voice : Icons.record_voice_over,
                 size: 48,
-                color: _isRecording ? Colors.red : Colors.grey,
+                color: Colors.grey,
               ),
               const SizedBox(height: 8),
               Text(
