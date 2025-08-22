@@ -31,7 +31,8 @@ class UserService {
   }
 
   /// 가이드 신청
-  Future<bool> applyForGuide(String bio) async {
+  Future<bool> applyForGuide(String bio, String region) async {
+    // print("applyForGuide: " +bio + region);
     try {
       final token = await _authService.getAccessToken();
       if (token == null) return false;
@@ -44,8 +45,10 @@ class UserService {
         },
         body: jsonEncode({
           'bio': bio,
+          'region': region
         }),
       );
+
 
       return response.statusCode == 200;
     } catch (error) {
