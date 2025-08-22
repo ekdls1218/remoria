@@ -25,12 +25,14 @@ class StorybookGenerationService {
     required String imageStyle,
     String? characterDescription,
     File? audioFile,
+    required bool isVoiceApplied,
     File? characterImage,
   }) async {
     try {
       FormData formData = FormData.fromMap({
         'input_type': inputType,
         'image_style': imageStyle,
+        'voice_apply': isVoiceApplied
       });
 
       if (textContent != null) {

@@ -30,11 +30,19 @@ class _StorybookCreationScreenState extends State<StorybookCreationScreen> {
   // 녹음 관련 상태
   bool _isRecording = false;
 
+  // 목소리 적용 상태
+  bool _isVoiceApplied = false;
+
   @override
   void dispose() {
     _textController.dispose();
     _characterController.dispose();
     super.dispose();
+  }
+
+  String extractFileNameWithoutExtension(String path) {
+    String name = path.split('/').last.replaceAll('\'', '').trim();
+    return name;
   }
 
   Future<void> _pickAudioFile() async {
@@ -54,6 +62,14 @@ class _StorybookCreationScreenState extends State<StorybookCreationScreen> {
         SnackBar(content: Text('파일 선택 실패: $e')),
       );
     }
+  }
+
+  Future<void> _removeAudioFile() async {
+    setState(() => _audioFile = null);
+  }
+
+  Future<void> _toggleVoiceNarration() async {
+    setState(() => _isVoiceApplied = !_isVoiceApplied);
   }
 
   Future<void> _pickCharacterImage() async {
@@ -112,6 +128,7 @@ class _StorybookCreationScreenState extends State<StorybookCreationScreen> {
         imageStyle: _imageStyle,
         characterDescription: _characterController.text.isNotEmpty ? _characterController.text : null,
         audioFile: _audioFile,
+        isVoiceApplied: _isVoiceApplied,
         characterImage: _characterImage,
       );
 
@@ -309,23 +326,34 @@ class _StorybookCreationScreenState extends State<StorybookCreationScreen> {
           ),
           child: Column(
             children: [
+              _audioFile != null ?
+              Text(
+                extractFileNameWithoutExtension("$_audioFile"),
+                style: TextStyle(
+                    color: Color(0xFF4A4A4A)
+                ),
+              ) :
               Icon(
                 Icons.drive_folder_upload,
                 size: 48,
-                color: _audioFile != null ? Colors.blue : Colors.grey,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                _audioFile != null ? '오디오 파일 선택됨' : '오디오 파일을 선택하세요',
-                style: TextStyle(
-                  color: _audioFile != null ? Colors.blue : Colors.grey,
-                ),
+                color: Colors.grey,
               ),
               const SizedBox(height: 8),
               ElevatedButton(
-                onPressed: _pickAudioFile,
-                child: const Text('파일 선택'),
+                onPressed: _audioFile != null ? _removeAudioFile : _pickAudioFile,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Theme.of(context).primaryColor,
+                  foregroundColor: Colors.white
+                ),
+                child: Text(
+                    _audioFile != null ? '삭제' : '파일 선택',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700
+                    ),
+                ),
               ),
+              const SizedBox(height: 16),
+              _buildUseVoiceToggleButton()
             ],
           ),
         );
@@ -359,6 +387,8 @@ class _StorybookCreationScreenState extends State<StorybookCreationScreen> {
                 ),
                 child: Text(_isRecording ? '녹음 중지' : '녹음 시작'),
               ),
+              const SizedBox(height: 16),
+              _buildUseVoiceToggleButton()
             ],
           ),
         );
@@ -509,5 +539,38 @@ class _StorybookCreationScreenState extends State<StorybookCreationScreen> {
         ),
       ],
     );
+  }
+
+  Widget _buildUseVoiceToggleButton() {
+    return GestureDetector(
+      onTap: _toggleVoiceNarration,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: _isVoiceApplied ? Theme.of(context).primaryColor : Color(0xFFCCCCCC),
+            ),
+            padding: const EdgeInsets.all(4),
+            child: Icon(
+                  Icons.done_rounded,
+                  color: Colors.white,
+                  size: 18,
+              ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            "목소리 적용하기",
+            style: TextStyle(
+                fontWeight: FontWeight.w600,
+                fontSize: 14,
+                color: Color(0xFF4A4A4A)
+            ),
+          ),
+        ],
+      ),
+    );
+
   }
 }
