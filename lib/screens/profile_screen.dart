@@ -50,26 +50,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('마이페이지'),
-        centerTitle: true,
-        backgroundColor: const Color(0xFFEDE8D0),
-        elevation: 0,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.settings, color: Colors.black54),
-            onPressed: () {
-              // TODO: 설정 화면으로 이동
-            },
-          ),
-        ],
-      ),
-      backgroundColor: const Color(0xFFFAF9F6),
+      backgroundColor: const Color(0xFFF5F5F5),
       body: SingleChildScrollView(
         child: Column(
           children: [
             // 프로필 정보
             Container(
+              margin: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
               decoration: BoxDecoration(
                 color: Colors.white,
                 boxShadow: [
@@ -79,146 +66,116 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     offset: const Offset(0, 2),
                   ),
                 ],
+                borderRadius: BorderRadius.circular(10)
               ),
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                children: [
-                  Container(
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: const Color(0xFFEDE8D0),
-                        width: 3,
-                      ),
-                    ),
-                    child: CircleAvatar(
-                      radius: 50,
-                      backgroundColor: const Color(0xFFF5F0E8),
-                      backgroundImage: user.profileImage != null
-                          ? NetworkImage(user.profileImage!)
-                          : null,
-                      child: user.profileImage == null
-                          ? Text(
-                              user.nickname[0],
-                              style: const TextStyle(
-                                fontSize: 32,
-                                color: Color(0xFF8B7355),
-                              ),
-                            )
-                          : null,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    user.nickname,
-                    style: const TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  if (user.email != null) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      user.email!,
-                      style: TextStyle(
-                        color: Colors.grey[600],
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 16),
-                  
-                  // 가이드 상태
-                  if (_isLoadingGuideStatus)
-                    const CircularProgressIndicator()
-                  else if (_guideStatus != null && _guideStatus!['is_guide'] == true) ...[
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 8,
-                      ),
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: ListTile(
+                leading: Container(
+                      width: 60,
+                      height: 60,
                       decoration: BoxDecoration(
-                        color: _guideStatus!['is_approved']
-                            ? const Color(0xFF8FBC8F)
-                            : const Color(0xFFDEB887),
-                        borderRadius: BorderRadius.circular(20),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: const Color(0xFFEDE8D0),
+                          width: 3,
+                        ),
                       ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.verified_user,
-                            color: Colors.white,
-                            size: 16,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            _guideStatus!['is_approved']
-                                ? '인증된 가이드'
-                                : '가이드 승인 대기중',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
+                      child: CircleAvatar(
+                        radius: 50,
+                        backgroundColor: const Color(0xFFF5F0E8),
+                        backgroundImage: user.profileImage != null
+                            ? NetworkImage(user.profileImage!)
+                            : null,
+                        child: user.profileImage == null
+                            ? Text(
+                                user.nickname[0],
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  color: Color(0xFF8B7355),
+                                ),
+                              )
+                            : null,
                       ),
-                    ),
-                    if (_guideStatus!['is_approved'] == true && _guideStatus!['guide'] != null) ...[
-                      const SizedBox(height: 8),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.star, color: Colors.amber, size: 20),
-                          const SizedBox(width: 4),
-                          Text(
-                            '${(_guideStatus!['guide']['rating'] ?? 0.0).toStringAsFixed(1)} (${_guideStatus!['guide']['total_reviews'] ?? 0}개 리뷰)',
-                            style: TextStyle(
-                              color: Colors.grey[700],
-                            ),
+                ),
+                title: Text(
+                          user.nickname,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
                           ),
-                        ],
-                      ),
-                    ],
-                  ] else ...[
-                    ElevatedButton.icon(
-                      onPressed: () async {
-                        // TODO: 가이드 신청 화면으로 이동
-                        final result = await Navigator.pushNamed(
-                          context,
-                          '/guide-apply',
-                        );
-                        
-                        if (result == true) {
-                          _loadGuideStatus();
-                        }
-                      },
-                      icon: const Icon(Icons.local_activity),
-                      label: const Text('가이드 신청'),
-                    ),
-                  ],
-                ],
+                ),
+                subtitle: Text(
+                          '기본 정보 보기',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w400,
+                            color: Color(0xFF767676),
+                          ),
+                ),
+                trailing: const Icon(Icons.arrow_forward_ios, size: 16, color: Color(0xFFB8B299)),
               ),
             ),
-            
-            const Divider(),
+
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+              decoration: BoxDecoration(
+                  color: Colors.white,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.05),
+                      blurRadius: 10,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                  borderRadius: BorderRadius.circular(10)
+              ),
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: ListTile(
+                title: Text(
+                  '가이드 정보',
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                subtitle: Text(
+                  '스토리를 업로드 해보세요',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w400,
+                    color: Color(0xFF767676),
+                  ),
+                ),
+                trailing: Icon(Icons.arrow_forward_ios, size: 16, color: Color(0xFFB8B299)),
+                onTap: () async {
+                  // TODO: 가이드 신청 화면으로 이동
+                  final result = await Navigator.pushNamed(
+                    context,
+                    '/guide-apply',
+                  );
+
+                  if (result == true) {
+                    _loadGuideStatus();
+                  }
+                },
+              ),
+            ),
+
             
             // 메뉴 목록
             if (_guideStatus != null && _guideStatus!['is_guide'] == true && _guideStatus!['is_approved'] == true) ...[
               // 가이드 전용 메뉴
               _buildMenuSection(
-                title: '가이드 관리',
+                title: '가이드 메뉴',
                 items: [
                   _MenuTile(
-                    icon: Icons.video_library,
-                    title: '내 스토리 관리',
+                    title: '스토리 관리',
                     onTap: () {
                       Navigator.pushNamed(context, '/my-stories');
                     },
                   ),
                   _MenuTile(
-                    icon: Icons.people,
                     title: '매칭 관리',
-                    subtitle: '받은 매칭 요청',
                     onTap: () {
                       Navigator.push(
                         context,
@@ -229,7 +186,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     },
                   ),
                   _MenuTile(
-                    icon: Icons.calendar_today,
                     title: '일정 관리',
                     onTap: () {
                       // TODO: 일정 관리 화면
@@ -241,20 +197,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
             
             // 일반 사용자 메뉴
             _buildMenuSection(
-              title: '여행자 메뉴',
+              title: '사용자 메뉴',
               items: [
                 _MenuTile(
-                  icon: Icons.bookmark,
                   title: '즐겨찾기',
-                  subtitle: '저장한 스토리',
                   onTap: () {
                     Navigator.pushNamed(context, '/bookmarks');
                   },
                 ),
                 _MenuTile(
-                  icon: Icons.chat,
                   title: '내 매칭',
-                  subtitle: '신청한 매칭 현황',
                   onTap: () {
                     Navigator.push(
                       context,
@@ -265,9 +217,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   },
                 ),
                 _MenuTile(
-                  icon: Icons.schedule,
                   title: '일정 관리',
-                  subtitle: '확정된 일정',
                   onTap: () {
                     // TODO: 일정 화면
                   },
@@ -303,7 +253,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
             ),
-            
             const SizedBox(height: 40),
           ],
         ),
@@ -316,8 +265,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
     required List<_MenuTile> items,
   }) {
     return Container(
-      color: Colors.white,
-      margin: const EdgeInsets.only(bottom: 8),
+      margin: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+      decoration: BoxDecoration(
+          color: Colors.white,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.05),
+              blurRadius: 10,
+              offset: const Offset(0, 2),
+            ),
+          ],
+          borderRadius: BorderRadius.circular(10)
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -327,8 +286,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               title,
               style: const TextStyle(
                 fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: Color(0xFF5D4E37),
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF4A4A4A),
               ),
             ),
           ),
@@ -340,36 +299,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
 }
 
 class _MenuTile extends StatelessWidget {
-  final IconData icon;
   final String title;
-  final String? subtitle;
   final VoidCallback onTap;
 
   const _MenuTile({
-    required this.icon,
     required this.title,
-    this.subtitle,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      leading: Container(
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: const Color(0xFFEDE8D0).withOpacity(0.3),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Icon(icon, color: const Color(0xFF8B7355)),
-      ),
-      title: Text(
-        title,
-        style: const TextStyle(
-          fontWeight: FontWeight.w500,
+      title: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        child: Text(
+          title,
+          style: const TextStyle(
+            fontWeight: FontWeight.w500,
+          ),
         ),
       ),
-      subtitle: subtitle != null ? Text(subtitle!) : null,
       trailing: const Icon(Icons.arrow_forward_ios, size: 16, color: Color(0xFFB8B299)),
       onTap: onTap,
     );
