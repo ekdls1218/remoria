@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:story_book/screens/matching_screen.dart';
+import 'package:story_book/screens/my_matchings_screen.dart';
 import 'story_screen.dart';
 import 'create_story_screen.dart';
 import 'storybook_creation_screen.dart';
@@ -27,6 +29,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _screens = [
       StoryScreen(key: _storyScreenKey),
       const CreateStoryScreen(),
+      const MyMatchingsScreen(),
       const StorybookCreationScreen(),
       const ProfileScreen(),
     ];
@@ -44,28 +47,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          'Remoria',
-          style: TextStyle(
-            fontWeight: FontWeight.w900,
-            fontSize: 36,
-            // color: Color(0xFFFE7B29),
-          ),
-        ),
-        elevation: 0,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.bug_report, color: Colors.black54),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const DebugScreen()),
-              );
-            },
-          ),
-        ],
-      ),
+      appBar: _buildAppBar(),
       body: IndexedStack(
         index: _selectedIndex,
         children: _screens,
@@ -85,7 +67,7 @@ class _HomeScreenState extends State<HomeScreen> {
         child: NavigationBar(
           selectedIndex: _selectedIndex,
           onDestinationSelected: (index) async{
-            if (index == 2) {
+            if (index == 3) {
               await Navigator.of(context).push(
                 MaterialPageRoute(
                   fullscreenDialog: true,                 // iOS식 모달 느낌
@@ -109,6 +91,11 @@ class _HomeScreenState extends State<HomeScreen> {
               label: '홈',
             ),
             NavigationDestination(
+              icon: Icon(Icons.home),
+              selectedIcon: Icon(Icons.home),
+              label: '임시',
+            ),
+            NavigationDestination(
               icon: Icon(Icons.textsms),
               selectedIcon: Icon(Icons.textsms),
               label: '채팅',
@@ -128,4 +115,71 @@ class _HomeScreenState extends State<HomeScreen> {
       )
     );
   }
+
+  PreferredSizeWidget? _buildAppBar() {
+    switch(_selectedIndex) {
+      case 0:
+        return AppBar(
+          title: const Text(
+            'Remoria',
+            style: TextStyle(
+              fontWeight: FontWeight.w900,
+              fontSize: 36,
+            ),
+          ),
+          elevation: 0,
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.bug_report, color: Colors.black54),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const DebugScreen()),
+                );
+              },
+            ),
+          ],
+        );
+      case 2:
+        return AppBar(
+          title: const Text(
+            '내 채팅',
+            style: TextStyle(
+              fontWeight: FontWeight.w700,
+              fontSize: 24,
+              color: Color(0xFF4A4A4A),
+            ),
+          ),
+          elevation: 0,
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.notifications_none, color: Color(0xFF4A4A4A)),
+              onPressed: () {},
+            ),
+          ],
+        );
+      case 4:
+        return AppBar(
+          title: const Text(
+            '마이 페이지',
+            style: TextStyle(
+              fontWeight: FontWeight.w700,
+              fontSize: 24,
+              color: Color(0xFF4A4A4A),
+            ),
+          ),
+          elevation: 0,
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.notifications_none, color: Color(0xFF4A4A4A)),
+              onPressed: () {},
+            ),
+          ],
+          backgroundColor: Color(0xFFF5F5F5),
+        );
+
+
+    }
+  }
+
 }
