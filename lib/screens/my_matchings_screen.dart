@@ -12,6 +12,8 @@ class MyMatchingsScreen extends StatefulWidget {
 }
 
 class _MyMatchingsScreenState extends State<MyMatchingsScreen> {
+  String _chatType = 'all';
+
   @override
   void initState() {
     super.initState();
@@ -25,9 +27,6 @@ class _MyMatchingsScreenState extends State<MyMatchingsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('내 매칭'),
-      ),
       body: Consumer<MatchingProvider>(
         builder: (context, matchingProvider, child) {
           if (matchingProvider.isLoading) {
@@ -36,158 +35,123 @@ class _MyMatchingsScreenState extends State<MyMatchingsScreen> {
 
           final requests = matchingProvider.matchingRequests;
 
-          if (requests.isEmpty) {
-            return const Center(
-              child: Text(
-                '신청한 매칭이 없습니다.',
-                style: TextStyle(color: Colors.grey),
-              ),
-            );
-          }
-
           return RefreshIndicator(
             onRefresh: _loadMatchingRequests,
             child: ListView.builder(
               padding: const EdgeInsets.all(16),
-              itemCount: requests.length,
+              itemCount: 1 + (requests.isEmpty ? 1 : requests.length),
               itemBuilder: (context, index) {
-                final request = requests[index];
-                return GestureDetector(
-                  onLongPress: () => _showDeleteDialog(context, request),
-                  child: Card(
-                    margin: const EdgeInsets.only(bottom: 16),
-                    child: InkWell(
-                      onTap: () {
-                        if (request.status == MatchingStatus.accepted && request.chatRoomId != null) {
-                          // 채팅방으로 이동
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => ChatRoomScreen(
-                                roomId: request.chatRoomId!,
-                              ),
-                            ),
-                          );
-                        }
-                      },
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // 가이드 정보
-                            Row(
-                              children: [
-                                CircleAvatar(
-                                  radius: 24,
-                                  backgroundColor: Colors.grey[300],
-                                  backgroundImage: request.guideProfileImage != null
-                                      ? NetworkImage(request.guideProfileImage!)
-                                      : null,
-                                  child: request.guideProfileImage == null
-                                      ? Text(request.guideNickname.substring(0, 1))
-                                      : null,
+                if (index == 0) {
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8), // ✅ 헤더 패딩
+                    child: _buildChatTypeSelection(),
+                  );
+                }
+
+                // if (requests.isEmpty) {
+                //   return const Center(
+                //     child: Text(
+                //       '신청한 매칭이 없습니다.',
+                //       style: TextStyle(color: Colors.grey),
+                //     ),
+                //   );
+                // }
+                // 빈 상태 UI
+                if (requests.isEmpty) {
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 60),
+                    child: Center(
+                      child: Text(
+                        '신청한 매칭이 없습니다.',
+                        style: TextStyle(color: Colors.grey[600]),
+                      ),
+                    ),
+                  );
+                }
+
+                final request = requests[index - 1];
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+                  child: GestureDetector(
+                    onLongPress: () => _showDeleteDialog(context, request),
+                    child: Card(
+                      margin: const EdgeInsets.only(bottom: 16),
+                      child: InkWell(
+                        onTap: () {
+                          if (request.status == MatchingStatus.accepted && request.chatRoomId != null) {
+                            // 채팅방으로 이동
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => ChatRoomScreen(
+                                  roomId: request.chatRoomId!,
                                 ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        request.guideNickname,
-                                        style: const TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.bold,
+                              ),
+                            );
+                          }
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // 가이드 정보
+                              Row(
+                                children: [
+                                  CircleAvatar(
+                                    radius: 24,
+                                    backgroundColor: Colors.grey[300],
+                                    backgroundImage: request.guideProfileImage != null
+                                        ? NetworkImage(request.guideProfileImage!)
+                                        : null,
+                                    child: request.guideProfileImage == null
+                                        ? Text(request.guideNickname.substring(0, 1))
+                                        : null,
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          request.guideNickname,
+                                          style: const TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.bold,
+                                          ),
                                         ),
-                                      ),
-                                      Text(
-                                        _getMatchingTypeText(request.matchingType),
-                                        style: TextStyle(
-                                          color: Colors.grey[600],
-                                          fontSize: 14,
+                                      ],
+                                    ),
+                                  ),
+                                  _buildStatusChip(request.status),
+                                ],
+                              ),
+
+                              if (request.storyTitle != null) ...[
+                                const SizedBox(height: 12),
+                                Container(
+                                  padding: const EdgeInsets.all(8),
+                                  decoration: BoxDecoration(
+                                    color: Colors.grey[100],
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      const Icon(Icons.play_circle_outline, size: 16),
+                                      const SizedBox(width: 4),
+                                      Expanded(
+                                        child: Text(
+                                          request.storyTitle!,
+                                          style: const TextStyle(fontSize: 14),
+                                          overflow: TextOverflow.ellipsis,
                                         ),
                                       ),
                                     ],
                                   ),
                                 ),
-                                _buildStatusChip(request.status),
                               ],
-                            ),
-                            
-                            if (request.storyTitle != null) ...[
-                              const SizedBox(height: 12),
-                              Container(
-                                padding: const EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  color: Colors.grey[100],
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Row(
-                                  children: [
-                                    const Icon(Icons.play_circle_outline, size: 16),
-                                    const SizedBox(width: 4),
-                                    Expanded(
-                                      child: Text(
-                                        request.storyTitle!,
-                                        style: const TextStyle(fontSize: 14),
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
                             ],
-                            
-                            const SizedBox(height: 12),
-                            Row(
-                              children: [
-                                Icon(Icons.calendar_today, size: 16, color: Colors.grey[600]),
-                                const SizedBox(width: 4),
-                                Text(
-                                  '${request.requestedDate.year}년 ${request.requestedDate.month}월 ${request.requestedDate.day}일',
-                                  style: TextStyle(
-                                    color: Colors.grey[600],
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                if (request.requestedTime != null) ...[
-                                  const SizedBox(width: 8),
-                                  Icon(Icons.access_time, size: 16, color: Colors.grey[600]),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    request.requestedTime!,
-                                    style: TextStyle(
-                                      color: Colors.grey[600],
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ],
-                              ],
-                            ),
-                            
-                            if (request.status == MatchingStatus.accepted) ...[
-                              const SizedBox(height: 12),
-                              SizedBox(
-                                width: double.infinity,
-                                child: ElevatedButton.icon(
-                                  onPressed: () {
-                                    if (request.chatRoomId != null) {
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (context) => ChatRoomScreen(
-                                            roomId: request.chatRoomId!,
-                                          ),
-                                        ),
-                                      );
-                                    }
-                                  },
-                                  icon: const Icon(Icons.chat),
-                                  label: const Text('채팅하기'),
-                                ),
-                              ),
-                            ],
-                          ],
+                          ),
                         ),
                       ),
                     ),
@@ -198,6 +162,36 @@ class _MyMatchingsScreenState extends State<MyMatchingsScreen> {
           );
         },
       ),
+    );
+  }
+
+  Widget _buildChatTypeSelection() {
+    final options = const [
+      ['all', '전체'], ['guide', '가이드'], ['user', '여행자']
+    ];
+
+    return Wrap(
+      spacing: 8,
+      children: options.map((o) {
+        final id = o[0]!; final label = o[1]!;
+        final selected = _chatType == id;
+        return ChoiceChip(
+          label: Text(label),
+          selected: selected,
+          showCheckmark: false,
+          onSelected: (_) => setState(() => _chatType = id),
+          shape: const StadiumBorder(),
+          side: BorderSide(
+            color: Color(0xFFFE7B29),
+            width: 1,
+          ),
+          selectedColor: Color(0xFFFE7B29),
+          backgroundColor: Colors.white,
+          labelStyle: TextStyle(
+              color: selected? Colors.white : Color(0xFF767676)
+          ),
+        );
+      }).toList(),
     );
   }
 
@@ -239,17 +233,6 @@ class _MyMatchingsScreenState extends State<MyMatchingsScreen> {
       backgroundColor: color,
       padding: const EdgeInsets.symmetric(horizontal: 8),
     );
-  }
-
-  String _getMatchingTypeText(MatchingType type) {
-    switch (type) {
-      case MatchingType.online_chat:
-        return '온라인 채팅';
-      case MatchingType.guide_tour:
-        return '가이드 투어';
-      case MatchingType.home_visit:
-        return '홈 비지트';
-    }
   }
   
   void _showDeleteDialog(BuildContext parentContext, MatchingRequest request) {
