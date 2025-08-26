@@ -212,100 +212,148 @@ class _StorybookPreviewScreenState extends State<StorybookPreviewScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('스토리북 미리보기'),
-        centerTitle: true,
-      ),
-      body: Column(
-        children: [
-          // 비디오 플레이어 영역
-          Expanded(
-            child: _isLoading
-                ? const Center(child: CircularProgressIndicator())
-                : widget.videoUrl == null
-                    ? const Center(
-                        child: Text(
-                          '비디오를 사용할 수 없습니다',
-                          style: TextStyle(fontSize: 16),
-                        ),
-                      )
-                    : _controller != null && _controller!.value.isInitialized
-                        ? Center(
-                            child: AspectRatio(
-                              aspectRatio: _controller!.value.aspectRatio,
-                              child: VideoPlayer(_controller!),
-                            ),
-                          )
-                        : const Center(
-                            child: CircularProgressIndicator(),
-                          ),
+    return SafeArea(
+        top: false,
+        bottom: true,
+        child: Scaffold(
+        appBar: AppBar(
+          backgroundColor: Colors.black,
+          leading: IconButton(
+              onPressed: () => Navigator.pop(context),
+              icon: const Icon(
+                Icons.close,
+                // color: Color(0xFF4A4A4A),
+                color: Colors.white,
+              )
           ),
+          title: const Text(
+            '이야기 미리보기',
+            style: TextStyle(
+              // color: Color(0xFF4A4A4A),
+              color: Colors.white,
+              fontWeight: FontWeight.w800,
+              fontSize: 20,
+            ),
+          ),
+          centerTitle: true,
+          elevation: 0, // 그림자 제거
+        ),
+        body: Column(
+          children: [
+            // 비디오 플레이어 영역
+            Expanded(
+              child: _isLoading
+                  ? const Center(child: CircularProgressIndicator())
+                  : widget.videoUrl == null
+                      ? const Center(
+                          child: Text(
+                            '비디오를 사용할 수 없습니다',
+                            style: TextStyle(fontSize: 16),
+                          ),
+                        )
+                      : _controller != null && _controller!.value.isInitialized
+                          ? Container(
+                            padding: const EdgeInsets.only(top: 8),
+                            color: Colors.black,
+                            child: Center(
+                                child: AspectRatio(
+                                  aspectRatio: _controller!.value.aspectRatio,
+                                  child: VideoPlayer(_controller!),
+                                ),
+                              ),
+                          )
+                          : const Center(
+                              child: CircularProgressIndicator(),
+                            ),
+            ),
 
-          // 메타데이터 표시 (디버그용)
-          if (widget.metadata != null)
+            // // 메타데이터 표시 (디버그용)
+            // if (widget.metadata != null)
+            //   Container(
+            //     padding: const EdgeInsets.all(16),
+            //     child: Column(
+            //       crossAxisAlignment: CrossAxisAlignment.start,
+            //       children: [
+            //         Text('입력 방식: ${widget.metadata!['input_type']}'),
+            //         Text('이미지 스타일: ${widget.metadata!['image_style']}'),
+            //         if (widget.metadata!['has_character_image'] == true)
+            //           const Text('캐릭터 이미지: 있음'),
+            //         if (widget.metadata!['has_character_description'] == true)
+            //           const Text('캐릭터 설명: 있음'),
+            //       ],
+            //     ),
+            //   ),
+
+            // 액션 버튼들
             Container(
               padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              color: Colors.black,
+              child: Row(
                 children: [
-                  Text('입력 방식: ${widget.metadata!['input_type']}'),
-                  Text('이미지 스타일: ${widget.metadata!['image_style']}'),
-                  if (widget.metadata!['has_character_image'] == true)
-                    const Text('캐릭터 이미지: 있음'),
-                  if (widget.metadata!['has_character_description'] == true)
-                    const Text('캐릭터 설명: 있음'),
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      onPressed: _isSaving ? null : _regenerate,
+                      icon: const Icon(Icons.refresh),
+                      label: const Text(
+                          '재생성',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 14,
+                            letterSpacing: 2
+                          ),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Color(0xFFFAD75E),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      onPressed: _isSaving ? null : _save,
+                      icon: const Icon(Icons.save),
+                      label: const Text(
+                          '저장',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 14,
+                            letterSpacing: 2
+                          ),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Color(0xFFFE7B29),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      onPressed: _isSaving ? null : _upload,
+                      icon: const Icon(Icons.upload),
+                      label: const Text(
+                          '업로드',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 14,
+                            letterSpacing: 2
+                          ),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Color(0xFFFE7B29),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
-
-          // 액션 버튼들
-          Container(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                Expanded(
-                  child: ElevatedButton.icon(
-                    onPressed: _isSaving ? null : _regenerate,
-                    icon: const Icon(Icons.refresh),
-                    label: const Text('재생성'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.orange,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: ElevatedButton.icon(
-                    onPressed: _isSaving ? null : _save,
-                    icon: const Icon(Icons.save),
-                    label: const Text('저장'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.green,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: ElevatedButton.icon(
-                    onPressed: _isSaving ? null : _upload,
-                    icon: const Icon(Icons.upload),
-                    label: const Text('업로드'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.blue,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
