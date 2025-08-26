@@ -16,6 +16,7 @@ class StorybookCreationScreen extends StatefulWidget {
 
 class _StorybookCreationScreenState extends State<StorybookCreationScreen> {
   final StorybookGenerationService _generationService = StorybookGenerationService();
+  final TextEditingController _titleController = TextEditingController();
   final TextEditingController _textController = TextEditingController();
   final TextEditingController _characterController = TextEditingController();
 
@@ -35,11 +36,13 @@ class _StorybookCreationScreenState extends State<StorybookCreationScreen> {
 
   @override
   void dispose() {
+    _titleController.dispose();
     _textController.dispose();
     _characterController.dispose();
     super.dispose();
   }
 
+  //오디오 파일 경로 정리
   String extractFileNameWithoutExtension(String path) {
     String name = path.split('/').last.replaceAll('\'', '').trim();
     return name;
@@ -103,6 +106,13 @@ class _StorybookCreationScreenState extends State<StorybookCreationScreen> {
   }
 
   Future<void> _generateStorybook() async {
+    if (_titleController.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('제목을 입력해주세요')),
+      );
+      return;
+    }
+
     if (_inputType == 'text' && _textController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('텍스트를 입력해주세요')),
@@ -123,6 +133,7 @@ class _StorybookCreationScreenState extends State<StorybookCreationScreen> {
 
     try {
       final result = await _generationService.generateStorybook(
+        title: _titleController.text,
         inputType: _inputType,
         textContent: _inputType == 'text' ? _textController.text : null,
         imageStyle: _imageStyle,
@@ -195,6 +206,14 @@ class _StorybookCreationScreenState extends State<StorybookCreationScreen> {
           children: [
             // 입력 방식 선택
             const Text(
+              '스토리 제목 입력하기',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF4A4A4A)),
+            ),
+            const SizedBox(height: 12),
+            _buildeInputTitle(),
+            const SizedBox(height: 24),
+            
+            const Text(
               '이야기 입력하기',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF4A4A4A)),
             ),
@@ -259,6 +278,26 @@ class _StorybookCreationScreenState extends State<StorybookCreationScreen> {
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildeInputTitle() {
+    return TextField(
+      controller: _titleController,
+      maxLines: 1,
+      decoration: const InputDecoration(
+        hintText:'제목을 입력하세요.',
+        hintStyle: TextStyle(
+          color: Color(0xFF767676),
+          fontSize: 16,
+        ),
+        border: OutlineInputBorder(),
+        enabledBorder: OutlineInputBorder(
+          borderSide: BorderSide(color: Color(0xFF767676),
+          ),
+          borderRadius: BorderRadius.all(Radius.circular(10)),
         ),
       ),
     );

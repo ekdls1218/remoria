@@ -20,19 +20,21 @@ class StorybookGenerationService {
   }
 
   Future<Map<String, dynamic>> generateStorybook({
+    required String title,
     required String inputType,
     String? textContent,
     required String imageStyle,
     String? characterDescription,
     File? audioFile,
-    required bool isVoiceApplied,
+    bool? isVoiceApplied,
     File? characterImage,
   }) async {
     try {
       FormData formData = FormData.fromMap({
+        'title':title,
         'input_type': inputType,
         'image_style': imageStyle,
-        'voice_apply': isVoiceApplied
+        'voice_apply': (isVoiceApplied ?? false).toString(),
       });
 
       if (textContent != null) {
@@ -58,7 +60,7 @@ class StorybookGenerationService {
       }
 
       final response = await _dio.post(
-        '${ApiConstants.baseUrl}${ApiConstants.storybookGenerate}',
+        '${ApiConstants.videoBaseUrl}${ApiConstants.storybookGenerate}',
         data: formData,
       );
 
@@ -76,7 +78,7 @@ class StorybookGenerationService {
   Future<Map<String, dynamic>> getGenerationStatus(String generationId) async {
     try {
       final response = await _dio.get(
-        '${ApiConstants.baseUrl}${ApiConstants.storybookStatus}/$generationId',
+        '${ApiConstants.videoBaseUrl}${ApiConstants.storybookStatus}/$generationId',
       );
 
       if (response.statusCode == 200) {
