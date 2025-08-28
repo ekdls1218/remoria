@@ -287,6 +287,7 @@ class _StorybookCreationScreenState extends State<StorybookCreationScreen> {
     return TextField(
       controller: _titleController,
       maxLines: 1,
+      onTapOutside: (_) => FocusScope.of(context).unfocus(),
       decoration: const InputDecoration(
         hintText:'제목을 입력하세요.',
         hintStyle: TextStyle(
@@ -341,6 +342,7 @@ class _StorybookCreationScreenState extends State<StorybookCreationScreen> {
         return TextField(
           controller: _textController,
           maxLines: 5,
+          onTapOutside: (_) => FocusScope.of(context).unfocus(),
           decoration: const InputDecoration(
             hintText:'스토리를 입력하세요.',
             hintStyle: TextStyle(
@@ -554,6 +556,7 @@ class _StorybookCreationScreenState extends State<StorybookCreationScreen> {
           child: TextField( // 등장인물 설정 Text
             controller: _characterController,
             maxLines: 3,
+            onTapOutside: (_) => FocusScope.of(context).unfocus(),
             decoration: const InputDecoration(
               hintText: '인물의 이름을 입력해주세요.',
               hintStyle: TextStyle(
