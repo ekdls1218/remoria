@@ -28,7 +28,7 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     _screens = [
       StoryScreen(key: _storyScreenKey),
-      const CreateStoryScreen(),
+      // const CreateStoryScreen(),
       const MyMatchingsScreen(),
       const StorybookCreationScreen(),
       const ProfileScreen(),
@@ -67,7 +67,7 @@ class _HomeScreenState extends State<HomeScreen> {
         child: NavigationBar(
           selectedIndex: _selectedIndex,
           onDestinationSelected: (index) async{
-            if (index == 3) {
+            if (index == 2) {
               await Navigator.of(context).push(
                 MaterialPageRoute(
                   fullscreenDialog: true,                 // iOS식 모달 느낌
@@ -90,11 +90,11 @@ class _HomeScreenState extends State<HomeScreen> {
               selectedIcon: Icon(Icons.home),
               label: '홈',
             ),
-            NavigationDestination(
-              icon: Icon(Icons.home),
-              selectedIcon: Icon(Icons.home),
-              label: '임시',
-            ),
+            // NavigationDestination(
+            //   icon: Icon(Icons.home),
+            //   selectedIcon: Icon(Icons.home),
+            //   label: '임시',
+            // ),
             NavigationDestination(
               icon: Icon(Icons.textsms),
               selectedIcon: Icon(Icons.textsms),
@@ -140,7 +140,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ],
         );
-      case 2:
+      case 1:
         return AppBar(
           title: const Text(
             '내 채팅',
@@ -158,7 +158,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ],
         );
-      case 4:
+      case 3:
         return AppBar(
           title: const Text(
             '마이 페이지',
