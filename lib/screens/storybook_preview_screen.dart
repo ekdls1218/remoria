@@ -30,6 +30,17 @@ class _StorybookPreviewScreenState extends State<StorybookPreviewScreen> {
   bool _isLoading = true;
   bool _isSaving = false;
 
+  Future<void> _togglePlayPause() async {
+    final c = _controller;
+    if (c == null || !c.value.isInitialized) return;
+    if (c.value.isPlaying) {
+      await c.pause();
+    } else {
+      await c.play();
+    }
+    if (mounted) setState(() {}); // 아이콘/상태 갱신용 (UI 없지만 안전)
+  }
+
   @override
   void initState() {
     super.initState();
@@ -258,7 +269,12 @@ class _StorybookPreviewScreenState extends State<StorybookPreviewScreen> {
                             child: Center(
                                 child: AspectRatio(
                                   aspectRatio: _controller!.value.aspectRatio,
-                                  child: VideoPlayer(_controller!),
+                                  child: GestureDetector(
+                                    behavior: HitTestBehavior.opaque, // 빈 공간 탭도 인식
+                                    onTap: _togglePlayPause,
+                                    child: VideoPlayer(_controller!),
+                                  )
+                                  ,
                                 ),
                               ),
                           )
@@ -303,9 +319,13 @@ class _StorybookPreviewScreenState extends State<StorybookPreviewScreen> {
                           ),
                       ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Color(0xFFFAD75E),
-                        foregroundColor: Colors.white,
+                        backgroundColor: Colors.white,
+                        foregroundColor: Color(0xFFFE7B29),
                         padding: const EdgeInsets.symmetric(vertical: 12),
+                        side: const BorderSide( // ✅ 테두리 색 & 두께
+                          color: Color(0xFFFE7B29), // 원하는 색상
+                          width: 2,
+                        ),
                       ),
                     ),
                   ),
@@ -329,26 +349,26 @@ class _StorybookPreviewScreenState extends State<StorybookPreviewScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: ElevatedButton.icon(
-                      onPressed: _isSaving ? null : _upload,
-                      icon: const Icon(Icons.upload),
-                      label: const Text(
-                          '업로드',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 14,
-                            letterSpacing: 2
-                          ),
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Color(0xFFFE7B29),
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                      ),
-                    ),
-                  ),
+                  // const SizedBox(width: 8),
+                  // Expanded(
+                  //   child: ElevatedButton.icon(
+                  //     onPressed: _isSaving ? null : _upload,
+                  //     icon: const Icon(Icons.upload),
+                  //     label: const Text(
+                  //         '업로드',
+                  //         style: TextStyle(
+                  //           fontWeight: FontWeight.w700,
+                  //           fontSize: 14,
+                  //           letterSpacing: 2
+                  //         ),
+                  //     ),
+                  //     style: ElevatedButton.styleFrom(
+                  //       backgroundColor: Color(0xFFFE7B29),
+                  //       foregroundColor: Colors.white,
+                  //       padding: const EdgeInsets.symmetric(vertical: 12),
+                  //     ),
+                  //   ),
+                  // ),
                 ],
               ),
             ),
