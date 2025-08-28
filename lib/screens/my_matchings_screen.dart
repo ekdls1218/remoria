@@ -64,33 +64,33 @@ class _MyMatchingsScreenState extends State<MyMatchingsScreen> {
                 final request = requests[index - 1];
                 final isLast = index == requests.length;
 
-                return Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    border: Border(
-                      bottom: BorderSide(
-                        color: requests.length > 1 && !isLast ? Colors.transparent : const Color(0xFFEAEAEA),
-                        width: 1,
+                return GestureDetector(
+                  onLongPress: () => _showDeleteDialog(context, request),
+                  onTap: () {
+                    if (request.status == MatchingStatus.accepted && request.chatRoomId != null) {
+                      // 채팅방으로 이동
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => ChatRoomScreen(
+                            roomId: request.chatRoomId!,
+                          ),
+                        ),
+                      );
+                    }
+                  },
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      border: Border(
+                        bottom: BorderSide(
+                          color: requests.length > 1 && !isLast ? Colors.transparent : const Color(0xFFEAEAEA),
+                          width: 1,
+                        ),
                       ),
                     ),
-                  ),
-                  child: GestureDetector(
-                    onLongPress: () => _showDeleteDialog(context, request),
-                    onTap: () {
-                      if (request.status == MatchingStatus.accepted && request.chatRoomId != null) {
-                        // 채팅방으로 이동
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => ChatRoomScreen(
-                              roomId: request.chatRoomId!,
-                            ),
-                          ),
-                        );
-                      }
-                    },
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                       child: Column(
@@ -110,7 +110,7 @@ class _MyMatchingsScreenState extends State<MyMatchingsScreen> {
                               ),
                               const SizedBox(width: 12),
                               Expanded(
-                                child: Column(
+                                child: Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
@@ -120,6 +120,8 @@ class _MyMatchingsScreenState extends State<MyMatchingsScreen> {
                                         fontWeight: FontWeight.bold,
                                       ),
                                     ),
+                                    SizedBox(width: 60),
+                                    _buildStatusChip(request.status),
                                   ],
                                 ),
                               ),
@@ -196,27 +198,33 @@ class _MyMatchingsScreenState extends State<MyMatchingsScreen> {
 
   Widget _buildStatusChip(MatchingStatus status) {
     Color color;
+    Color text_color;
     String text;
     
     switch (status) {
       case MatchingStatus.pending:
-        color = Colors.orange;
+        color = Colors.white;
+        text_color = Colors.black;
         text = '대기중';
         break;
       case MatchingStatus.accepted:
-        color = Colors.green;
+        color = Color(0xFFFE7B29);
+        text_color = Colors.white;
         text = '수락됨';
         break;
       case MatchingStatus.rejected:
         color = Colors.red;
+        text_color = Colors.white;
         text = '거절됨';
         break;
       case MatchingStatus.completed:
-        color = Colors.blue;
+        color = Color(0xFFFE7B29);
+        text_color = Colors.white;
         text = '완료';
         break;
       case MatchingStatus.cancelled:
-        color = Colors.grey;
+        color = Color(0xFFFE7B29);
+        text_color = Colors.white;
         text = '취소됨';
         break;
     }
@@ -224,13 +232,20 @@ class _MyMatchingsScreenState extends State<MyMatchingsScreen> {
     return Chip(
       label: Text(
         text,
-        style: const TextStyle(
-          color: Colors.white,
+        style: TextStyle(
+          color: text_color,
           fontSize: 12,
         ),
       ),
       backgroundColor: color,
       padding: const EdgeInsets.symmetric(horizontal: 8),
+      elevation: 0,
+      shape: const StadiumBorder(
+        side: BorderSide(
+          color: Color(0xFFFE7B29),
+          width: 0,
+        ),
+      ),
     );
   }
   
